@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23264a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="M 게임방">
+<style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<!--ARTIFACT-START-->
+<title>M 게임방</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap">
+<style>
+/* Layout: a quiet indigo lobby; each game is a big door painted in its own world (hwatu felt, bakery gingham). */
+:root{
+  --night:#23264a;
+  --night-deep:#171a35;
+  --ink-on-night:#f3f0ff;
+  --dim-on-night:#b7b4d6;
+  --felt:#1e4d3a;
+  --hwatu-red:#b4232a;
+  --sky:#bfe3f2;
+  --choco:#4a2c1d;
+  --butter:#ffd166;
+  --font-display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:dark;
+}
+html{box-sizing:border-box;min-height:100%;background:var(--night-deep)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;font-family:var(--font-body);color:var(--ink-on-night);
+  background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/22px 22px,
+    linear-gradient(180deg,var(--night) 0%,var(--night-deep) 100%);background-color:var(--night);
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:900px;margin:0 auto;padding-block:32px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:26px}
+header{text-align:center;display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:17px;font-weight:700;color:var(--dim-on-night);letter-spacing:.12em}
+h1{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(40px,9vw,60px);line-height:1.1;text-wrap:balance}
+.lead{margin:0;font-size:clamp(18px,4.4vw,21px);color:var(--dim-on-night)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.game{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-areas:"art art" "text go";align-items:end;gap:14px 12px;padding:22px;border-radius:26px;
+  text-decoration:none;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.35),0 18px 30px rgba(0,0,0,.3);transition:transform .12s;touch-action:manipulation}
+.game:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.game:focus-visible{outline:5px solid var(--butter);outline-offset:4px}
+.game .text{grid-area:text;display:flex;flex-direction:column;gap:8px;min-width:0}
+.game .name{font-size:clamp(40px,10vw,52px);line-height:1}
+.game .desc{font-size:19px;font-weight:700;line-height:1.45;text-wrap:balance;word-break:keep-all}
+.game .progress{align-self:flex-start;flex:none;white-space:nowrap;font-size:16px;font-weight:700;padding:5px 12px;border-radius:99px}
+.game .go{grid-area:go;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:700;line-height:1}
+.game .art{grid-area:art;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+.game .art .pics{display:flex}
+.game .art svg{display:block}
+
+.game.hwatu{background:radial-gradient(ellipse at 70% 20%,#2a6049,var(--felt) 70%);color:#f4efe2}
+.game.hwatu .name{font-family:var(--font-display)}
+.game.hwatu .progress{background:rgba(0,0,0,.25);color:#f1d27a}
+.game.hwatu .go{background:#fbf5e6;color:var(--hwatu-red)}
+.mini{width:70px;height:110px;border-radius:8px;background:#fbf5e6;border:4px solid var(--hwatu-red);box-shadow:0 4px 8px rgba(0,0,0,.4);overflow:hidden;display:flex;flex-direction:column}
+.mini svg{flex:1;width:100%}
+.mini span{background:var(--hwatu-red);color:#fff;font-size:13px;font-weight:700;text-align:center;padding:2px 0 3px}
+.mini.back{background:var(--hwatu-red);border-color:#7e1418}
+.hwatu .pics .mini:nth-child(1){transform:rotate(-10deg) translate(14px,6px)}
+.hwatu .pics .mini:nth-child(2){transform:rotate(8deg)}
+
+.game.bbang{color:var(--choco);
+  background:linear-gradient(90deg,rgba(255,255,255,.42) 50%,transparent 50%) 0 0/48px 48px,
+    linear-gradient(rgba(255,255,255,.42) 50%,transparent 50%) 0 0/48px 48px,var(--sky)}
+.game.bbang .name{font-family:"Jua",var(--font-display);color:var(--butter);-webkit-text-stroke:2.5px var(--choco);paint-order:stroke fill;text-shadow:0 4px 0 var(--choco)}
+.game.bbang .progress{background:rgba(255,255,255,.7);color:#c24a62}
+.game.bbang .go{background:#ef6f86;color:#fff}
+.bbang .pics svg{width:60px;height:60px}
+.bbang .pics svg:nth-child(2){transform:translateY(-8px)}
+
+.game.sudoku{color:#1f2d4a;
+  background:linear-gradient(rgba(60,100,150,.12) 1px,transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg,rgba(60,100,150,.12) 1px,transparent 1px) 0 0/22px 22px,#eaf1f7}
+.game.sudoku .name{font-family:"Black Han Sans",var(--font-display);font-weight:400}
+.game.sudoku .progress{background:#fff;color:#2a5bd7}
+.game.sudoku .go{background:#1f2d4a;color:#fff}
+.sudoku .pics svg{width:96px;height:96px;transform:rotate(-4deg);filter:drop-shadow(4px 5px 0 rgba(31,45,74,.15))}
+.soon{border:3px dashed rgba(255,255,255,.22);border-radius:26px;padding:22px;display:flex;align-items:center;justify-content:center;gap:12px;
+  color:var(--dim-on-night);font-size:19px;font-weight:700;text-align:center;min-height:110px}
+footer{text-align:center;color:var(--dim-on-night);font-size:16px;line-height:1.6}
+@media (prefers-reduced-motion:reduce){.game{transition:none}}
+</style>
+<!--HEAD-END-->
+</head>
+<body>
+<!--BODY-START-->
+<div class="wrap">
+  <header>
+    <span class="eyebrow">M 게임방</span>
+    <h1>어떤 게임을 할까요?</h1>
+    <p class="lead">하고 싶은 게임을 눌러 주세요.</p>
+  </header>
+  <nav class="games" id="games" aria-label="게임 목록"></nav>
+  <footer>시간 제한 없이, 천천히 즐기세요.</footer>
+</div>
+<script>
+(() => {
+const C=(cx,cy,r,f,x='')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" ${x}/>`;
+const E=(cx,cy,rx,ry,f,rot=0,x='')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" transform="rotate(${rot} ${cx} ${cy})" ${x}/>`;
+const P=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+const L=(d,s,w)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round"/>`;
+const ink='#1c1a17',red='#d8352a';
+const crane=C(70,28,19,red)+L('M30 128 C32 100 22 80 30 40','#5a3a22',6)+E(32,36,26,9,'#1f5a3a',-8)+E(42,56,30,10,'#2a6b47',6)+E(26,74,22,8,'#1f5a3a',-4)+
+  L('M60 112 L58 127 M66 112 L67 127',ink,1.8)+L('M70 102 C80 94 84 82 80 68',ink,6.5)+L('M70 102 C80 94 84 82 80 68','#fff',4.2)+
+  E(62,103,18,10,'#fff',-10,`stroke="${ink}" stroke-width="1.5"`)+E(46,107,7,5,ink,-10)+C(80,67,4.5,'#fff',`stroke="${ink}" stroke-width="1.2"`)+C(81,63.5,2.3,red);
+
+const eye='#3a2418',out='stroke="#4a2c1d" stroke-width="3" stroke-linejoin="round"';
+const face=(cx,cy,s=1)=>C(cx-11*s,cy,4.3*s,eye)+C(cx+11*s,cy,4.3*s,eye)+C(cx-9.6*s,cy-1.6*s,1.5*s,'#fff')+C(cx+12.4*s,cy-1.6*s,1.5*s,'#fff')+
+  E(cx-18*s,cy+7*s,5*s,3.2*s,'#ff8fa3',0,'opacity=".75"')+E(cx+18*s,cy+7*s,5*s,3.2*s,'#ff8fa3',0,'opacity=".75"')+
+  `<path d="M${cx-5*s} ${cy+5.5*s} Q${cx} ${cy+11*s} ${cx+5*s} ${cy+5.5*s}" fill="none" stroke="${eye}" stroke-width="${2.4*s}" stroke-linecap="round"/>`;
+const toast=P('M16 42 C8 20 34 8 50 17 C66 8 92 20 84 42 L84 84 Q84 91 77 91 L23 91 Q16 91 16 84 Z','#c98a4b',out)+P('M25 44 C19 29 37 20 50 28 C63 20 81 29 75 44 L75 82 L25 82 Z','#fbe3b4')+face(50,58);
+const donut=P('M14 54 a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0 Z M42 40 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z','#e8b06a',out+' fill-rule="evenodd"')+
+  P('M19 50 C19 30 34 18 50 18 C66 18 81 30 81 50 C81 58 76 60 72 56 C68 64 62 62 58 66 C52 70 46 66 42 66 C36 64 32 60 28 62 C22 60 19 56 19 50 Z M42 40 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z','#ff8fb1',' fill-rule="evenodd"')+face(50,70,.8);
+const croissant=E(15,70,9,12,'#cf8430',-50,out)+E(85,70,9,12,'#cf8430',50,out)+E(30,62,15,19,'#e3973a',-30,out)+E(70,62,15,19,'#e3973a',30,out)+E(50,55,21,25,'#f0ac4e',0,out)+face(50,56,.85);
+const svg=(art,vb='0 0 100 100')=>`<svg viewBox="${vb}" aria-hidden="true">${art}</svg>`;
+
+/* 게임을 추가할 때는 여기에 한 줄씩 넣으면 됩니다 */
+const GAMES=[
+  {id:'hwatu',href:'hwatu/index.html',name:'화투 짝맞추기',desc:'뒤집힌 화투 중에서 똑같은 그림 두 장을 찾아요',
+   key:'hwatu:cleared',stages:20,
+   art:`<div class="mini back"></div><div class="mini">${svg(crane,'0 0 100 128')}<span>1월 송학</span></div>`},
+  {id:'bbang',href:'bbangpang/index.html',name:'빵팡',desc:'같은 빵 3개를 한 줄로 맞춰 팡! 터뜨려요',
+   key:'bbang:cleared',stages:20,
+   art:svg(toast)+svg(donut)+svg(croissant)},
+  {id:'sudoku',href:'sudoku/index.html',name:'스도쿠',desc:'4칸 판부터 9칸 판까지 숫자를 한 번씩 채워요',
+   key:'sudoku:cleared',stages:7,
+   art:`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" fill="#fff" stroke="#1f2d4a" stroke-width="4"/>`+[25,75].map(v=>`<path d="M${v} 2V98M2 ${v}H98" stroke="#b8c5d8" stroke-width="1.5"/>`).join('')+`<path d="M50 2V98M2 50H98" stroke="#1f2d4a" stroke-width="3.5"/><rect x="52" y="52" width="21" height="21" fill="#f6c945"/>`+[[1,0,0,'#1f2d4a'],[2,1,0,'#2a5bd7'],[3,2,0,'#1f2d4a'],[4,3,0,'#1f2d4a'],[3,0,1,'#2a5bd7'],[4,1,1,'#1f2d4a'],[1,2,1,'#2a5bd7'],[2,3,1,'#1f2d4a'],[2,0,2,'#1f2d4a'],[1,1,2,'#1f2d4a'],[4,2,2,'#2a5bd7'],[4,0,3,'#1f2d4a'],[3,1,3,'#2a5bd7'],[2,2,3,'#1f2d4a'],[1,3,3,'#1f2d4a']].map(([v,c,r,f])=>`<text x="${12.5+c*25}" y="${21+r*25}" font-size="18" font-weight="900" text-anchor="middle" fill="${f}" font-family="sans-serif">${v}</text>`).join('')+`</svg>`}
+];
+function cleared(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v.length:0}catch(e){return 0}}
+document.getElementById('games').innerHTML=GAMES.map(g=>{
+  const n=cleared(g.key);
+  const prog=n>=g.stages?'모든 단계 완료!':n?`${n}단계까지 했어요`:'처음 해 봐요';
+  return `<a class="game ${g.id}" href="${g.href}">
+    <div class="art"><span class="progress">${prog}</span><span class="pics">${g.art}</span></div>
+    <div class="text"><span class="name">${g.name}</span><span class="desc">${g.desc}</span></div>
+    <span class="go" aria-hidden="true">›</span></a>`;
+}).join('')+`<div class="soon">새 게임을 준비하고 있어요</div>`;
+})();
+</script>
+<!--ARTIFACT-END-->
+</body>
+</html>
