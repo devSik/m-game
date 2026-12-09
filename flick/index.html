@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173f47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="바둑알 튕기기">
+<title>바둑알 튕기기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="../common/kit.css">
+<style>
+/* Layout: a long birch board like a curling sheet; the target rings at the far end, the stone waits at the near end. */
+:root{
+  --bg:#173f47;--fg:#eef6f4;--fg-soft:#a9cbc8;
+  --panel:#f7f3ea;--panel-fg:#173f47;--panel-edge:#c8c0ad;
+  --accent:#e2553f;--accent-deep:#a93a28;--accent-fg:#fff;
+  --alt:#f2c14e;--alt-deep:#b88c1f;--alt-fg:#173f47;--ok:#8fe0a8;
+  --font-display:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:dark;
+}
+body{background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.06) 1px,transparent 1.5px) 0 0/20px 20px,
+  radial-gradient(ellipse at 50% 30%,#1f5560,var(--bg) 75%);background-color:var(--bg)}
+.score-meter{width:100%;max-width:520px;margin:0 auto;height:14px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+.score-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--alt),var(--accent));border-radius:inherit;transition:width .3s}
+@media (orientation:landscape) and (max-height:620px){
+  #game{display:grid;grid-template-columns:min(300px,38vw) 1fr;grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:16px}
+  #game>*{grid-column:1}
+  #game .stage-wrap{grid-column:2;grid-row:1/-1}
+  .bar{flex-wrap:wrap}.stage-name{order:-1;flex-basis:100%;text-align:left}.bar .btn{flex:1}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <a class="back" href="../index.html">‹ 게임 고르기</a>
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 300 170">
+        <defs><radialGradient id="hb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#666"/><stop offset=".4" stop-color="#222"/><stop offset="1" stop-color="#050505"/></radialGradient></defs>
+        <rect x="70" y="6" width="160" height="160" rx="12" fill="#ecd9b4"/>
+        <circle cx="150" cy="56" r="46" fill="#3d7fc4"/><circle cx="150" cy="56" r="34" fill="#fff"/><circle cx="150" cy="56" r="22" fill="#e2553f"/><circle cx="150" cy="56" r="10" fill="#fff"/>
+        <circle cx="154" cy="58" r="11" fill="url(#hb)"/>
+        <path d="M150 150 L152 100" stroke="#f2c14e" stroke-width="5" stroke-dasharray="6 6" stroke-linecap="round"/>
+        <circle cx="150" cy="150" r="11" fill="url(#hb)" opacity=".5"/>
+      </svg>
+    </div>
+    <h1 class="title">바둑알 튕기기</h1>
+    <p class="lead">바둑알을 튕겨서<br>과녁 한가운데에 멈춰 세워요.</p>
+    <button class="continue" id="btnContinue"><span class="c-title" id="contTitle">1단계 시작하기</span><span class="c-sub" id="contSub"></span></button>
+    <h2 class="sec">단계 고르기</h2>
+    <div class="levels" id="levels"></div>
+    <button class="toggle" id="optSound" aria-pressed="true"><span class="dot"></span><span>소리 켜짐</span></button>
+    <div class="how">
+      <h2>이렇게 해요</h2>
+      <ul>
+        <li>아래쪽 <b>검은 알</b>을 누른 채 <b>아래로 당겼다가 놓으면</b> 위로 미끄러져 가요.</li>
+        <li>알이 멈춘 자리의 과녁 점수를 받아요. 한가운데는 <b>100점</b>이에요.</li>
+        <li>알은 5개예요. 먼저 던진 알을 맞혀서 밀어낼 수도 있어요.</li>
+        <li>회색 알은 방해물이에요. 판 밖으로 나간 알은 점수가 없어요.</li>
+        <li>힘 조절이 어려우면 <b>도움</b>을 누르세요. 알맞은 힘을 알려 드려요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <header class="bar">
+      <button class="btn" id="btnHome">그만하기</button>
+      <span class="stage-name" id="stageName">1단계</span>
+      <button class="btn alt" id="btnHelp">도움</button>
+    </header>
+    <div class="info"><span>점수 <b id="score">0</b> / <span id="target">0</span></span><span>남은 알 <b id="left">5</b></span></div>
+    <div class="score-meter"><i id="meter"></i></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="stage-wrap" id="wrap"><canvas id="cv" aria-label="바둑알 튕기기 판"></canvas></div>
+  </section>
+</div>
+
+<div class="overlay" id="result" hidden>
+  <div class="result" role="dialog" aria-labelledby="resTitle">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <p class="best" id="resBest"></p>
+    <div class="actions">
+      <button class="primary" id="btnNext">다음 단계로</button>
+      <button class="gold" id="btnMore">1알 더 던지기</button>
+      <button class="secondary" id="btnRetry">다시 하기</button>
+      <button class="secondary" id="btnToHome">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<script src="../common/kit.js"></script>
+<script src="../common/stones.js"></script>
+<script>
+(() => {
+const W=1000,H=1500,R=40,FRICTION=900,MAX_SPEED=2050,MAX_PULL=300;
+const CX=500,CY=380,START={x:500,y:1340};
+const RINGS=[{r:72,v:100,c:'#ffffff'},{r:150,v:50,c:'#e2553f'},{r:235,v:30,c:'#ffffff'},{r:320,v:10,c:'#3d7fc4'}];
+// 단계: 목표 점수↑, 과녁 크기↓, 방해 알↑
+const STAGES=Array.from({length:20},(_,s)=>({
+  shots:5,target:Math.round((110+s*9)/10)*10,
+  scale:+(1-s*.012).toFixed(3),
+  blockers:Math.min(8,Math.floor(s/2)),
+  guard:s>=10?Math.min(3,1+Math.floor((s-10)/4)):0   // 과녁 바로 앞을 막는 알
+}));
+
+const cv=document.getElementById('cv'),wrap=document.getElementById('wrap');
+let ctx=null,world=null,cfg=null,turn='off',cur=null,left=0,raf=0,last=0,token=0,extraUsed=false,hint=null,hintUntil=0,lastScore=0;
+
+const kit=Kit.create({
+  prefix:'flick',stages:STAGES,
+  describe:c=>`알 ${c.shots}개로 ${c.target}점${c.blockers?` · 방해 알 ${c.blockers+c.guard}개`:''}`,
+  tileSub:c=>`${c.target}점`,
+  recordShort:v=>`${v}점`,recordLong:v=>`${v}점`,
+  better:(a,b)=>a>b,
+  start:(i,c)=>startGame(c),
+  stop:()=>{token++;turn='off';cancelAnimationFrame(raf)}
+});
+function layout(){const f=Kit.fitCanvas(cv,wrap,W,H);if(f)ctx=f.ctx}
+if(window.ResizeObserver)new ResizeObserver(layout).observe(wrap);
+
+const ringR=k=>RINGS[k].r*cfg.scale;
+function valueAt(x,y){const d=Math.hypot(x-CX,y-CY);for(let k=0;k<RINGS.length;k++)if(d<=ringR(k))return RINGS[k].v;return 0}
+function score(){return world.alive('black').filter(b=>b!==cur||turn!=='me').reduce((s,b)=>s+valueAt(b.x,b.y),0)}
+
+function startGame(c){
+  cfg=c;token++;extraUsed=false;hint=null;lastScore=0;
+  world=Stones.world({W,H,friction:FRICTION});
+  // 방해 알: 과녁과 출발점 사이에 서로 겹치지 않게
+  const placed=[];
+  const free=(x,y)=>placed.every(p=>Math.hypot(p.x-x,p.y-y)>R*3)&&Math.hypot(x-START.x,y-START.y)>R*5;
+  for(let g=0;g<c.guard;g++){const x=CX+(g-(c.guard-1)/2)*R*3.2,y=CY+ringR(1)+R*1.6;placed.push({x,y});world.add(x,y,'gray',R)}
+  let tries=0;
+  while(placed.length<c.blockers+c.guard&&tries++<500){
+    const x=150+Math.random()*700,y=560+Math.random()*560;
+    if(free(x,y)){placed.push({x,y});world.add(x,y,'gray',R)}
+  }
+  left=c.shots;layout();nextStone();
+  last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function nextStone(){
+  let x=START.x;
+  for(let k=0;k<12;k++){const cand=START.x+(k%2?1:-1)*Math.ceil(k/2)*R*2.4;if(world.alive().every(b=>Math.hypot(b.x-cand,b.y-START.y)>R*2.2)){x=cand;break}}
+  cur=world.add(x,START.y,'black',R);
+  turn='me';updateInfo();
+  kit.say(left===cfg.shots?'알을 아래로 당겼다가 놓으세요':`남은 알 ${left}개. 다시 해 보세요`);
+}
+function updateInfo(){
+  const sc=score();
+  document.getElementById('score').textContent=sc;
+  document.getElementById('target').textContent=cfg.target;
+  document.getElementById('left').textContent=left;
+  document.getElementById('meter').style.width=Math.min(100,sc/cfg.target*100)+'%';
+  return sc;
+}
+function afterStop(){
+  const sc=updateInfo();
+  const here=cur.alive?valueAt(cur.x,cur.y):0;
+  if(!cur.alive)kit.say('판 밖으로 나갔어요. 조금 약하게 해 보세요','bad');
+  else if(here===100)kit.say('한가운데! 100점!','good');
+  else if(here)kit.say(`${here}점 자리에 멈췄어요`,'good');
+  else kit.say(cur.y>CY?'조금 더 세게 쳐 보세요':'조금 약하게 쳐 보세요','bad');
+  if(here>=50){kit.tone(784,.18);kit.tone(1047,.3,.1);kit.buzz(30)}
+  lastScore=sc;
+  if(sc>=cfg.target){turn='over';kit.finish({win:true,record:sc,text:`목표 ${cfg.target}점을 넘었어요!<br>점수 <b>${sc}점</b>`});return}
+  if(left<=0){
+    turn='over';
+    kit.finish({win:false,title:'조금 모자랐어요',text:`목표까지 <b>${cfg.target-sc}점</b> 남았어요.<br>지금 점수 ${sc}점 / 목표 ${cfg.target}점`,
+      extra:extraUsed?null:{label:'1알 더 던지기',action:()=>{extraUsed=true;left=1;nextStone()}}});
+    return;
+  }
+  setTimeout(()=>{if(turn==='wait')nextStone()},700);turn='wait';
+}
+
+const aimState=Stones.aim({
+  canvas:cv,size:{w:W},maxPull:MAX_PULL,maxSpeed:MAX_SPEED,
+  enabled:()=>turn==='me',
+  pick:(x,y)=>cur&&Math.hypot(cur.x-x,cur.y-y)<R*2.6?cur:null,
+  onMiss:()=>kit.say('아래쪽 검은 알을 눌러서 당기세요','bad'),
+  onTap:()=>kit.say('누른 채로 아래로 쭉 당겼다가 놓으세요','bad'),
+  onShot:(b,vx,vy)=>{b.vx=vx;b.vy=vy;left--;turn='moving';hint=null;kit.noise(.05,.25);kit.say('');updateInfo()}
+});
+document.getElementById('btnHelp').addEventListener('click',()=>{
+  if(turn!=='me')return;
+  const d=Math.hypot(CX-cur.x,CY-cur.y),sp=Math.sqrt(2*FRICTION*d),p=Math.pow(sp/MAX_SPEED,1/1.15);
+  hint={vx:(CX-cur.x)/d,vy:(CY-cur.y)/d,p};hintUntil=performance.now()+4000;
+  kit.say(`과녁 쪽으로 힘 ${Math.round(p*100)} 정도가 알맞아요`,'good');
+});
+
+function drawBoard(){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#efdfbd');g.addColorStop(1,'#e3cc9c');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(140,100,40,.08)';ctx.lineWidth=5;
+  for(let x=20;x<W;x+=46){ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x+12,H*.3,x-12,H*.7,x+4,H);ctx.stroke()}
+  for(let k=RINGS.length-1;k>=0;k--){ctx.beginPath();ctx.arc(CX,CY,ringR(k),0,Math.PI*2);ctx.fillStyle=RINGS[k].c;ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle='rgba(23,63,71,.25)';ctx.stroke()}
+  ctx.font='700 34px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const labels=[[100,0],[50,(ringR(0)+ringR(1))/2],[30,(ringR(1)+ringR(2))/2],[10,(ringR(2)+ringR(3))/2]];
+  labels.forEach(([v,dy],k)=>{ctx.fillStyle=k===1?'#fff':k===3?'#fff':'#173f47';ctx.globalAlpha=.75;ctx.fillText(v,CX,CY-dy);ctx.globalAlpha=1});
+  ctx.setLineDash([18,14]);ctx.lineWidth=4;ctx.strokeStyle='rgba(23,63,71,.35)';
+  ctx.beginPath();ctx.moveTo(60,START.y-R*2);ctx.lineTo(W-60,START.y-R*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(60,40,10,.35)';ctx.lineWidth=10;ctx.strokeRect(5,5,W-10,H-10);
+}
+function drawHint(t){
+  if(!hint||t>hintUntil||turn!=='me'){hint=null;return}
+  const L=R*1.4+260*hint.p,ux=hint.vx,uy=hint.vy,s=cur;
+  ctx.save();ctx.globalAlpha=.55+.45*Math.sin(t/150);
+  ctx.lineWidth=R*.42;ctx.lineCap='round';ctx.strokeStyle='#f2c14e';
+  ctx.beginPath();ctx.moveTo(s.x+ux*R*1.15,s.y+uy*R*1.15);ctx.lineTo(s.x+ux*L,s.y+uy*L);ctx.stroke();
+  ctx.font='700 40px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillStyle='#173f47';
+  ctx.fillText(`힘 ${Math.round(hint.p*100)}`,s.x+ux*(L+60),s.y+uy*(L+60));
+  ctx.restore();
+}
+function loop(t){
+  const dt=Math.min(.033,(t-last)/1000);last=t;
+  if(world&&ctx){
+    const r=world.step(dt);
+    if(turn==='moving'){
+      if(r.hit>120)kit.noise(.04,Math.min(.5,r.hit/3000));
+      if(r.fell.length)kit.tone(260,.3,0,.1,'triangle');
+      if(!world.moving())afterStop();
+    }
+    ctx.clearRect(0,0,W,H);drawBoard();
+    const pulse=turn==='me'&&!aimState.b?`rgba(242,193,78,${.35+.35*Math.sin(t/260)})`:null;
+    for(const b of world.bodies)Stones.draw(ctx,b,b===cur&&b.alive?pulse:null);
+    drawHint(t);Stones.drawAim(ctx,aimState,260);
+  }
+  raf=requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>

@@ -84,6 +84,23 @@ h1{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(40px
 .game.sudoku .progress{background:#fff;color:#2a5bd7}
 .game.sudoku .go{background:#1f2d4a;color:#fff}
 .sudoku .pics svg{width:96px;height:96px;transform:rotate(-4deg);filter:drop-shadow(4px 5px 0 rgba(31,45,74,.15))}
+.game.alkkagi{color:#f6ecdc;background:repeating-linear-gradient(95deg,rgba(255,255,255,.03) 0 3px,transparent 3px 11px),radial-gradient(ellipse at 70% 20%,#4a3626,#2d2119 75%)}
+.game.alkkagi .name{font-family:"Black Han Sans",var(--font-display);font-weight:400}
+.game.alkkagi .progress{background:rgba(0,0,0,.3);color:#e9b949}
+.game.alkkagi .go{background:#f6ecdc;color:#c4442f}
+.game.flick{color:#eef6f4;background:radial-gradient(ellipse at 70% 20%,#1f5560,#173f47 75%)}
+.game.flick .name{font-family:var(--font-display)}
+.game.flick .progress{background:rgba(0,0,0,.25);color:#f2c14e}
+.game.flick .go{background:#f7f3ea;color:#e2553f}
+.game.darts{color:#f3efe6;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 2px,transparent 2px 48px),radial-gradient(ellipse at 70% 20%,#2b3a5e,#1f2a44 75%)}
+.game.darts .name{font-family:"Black Han Sans",var(--font-display);font-weight:400}
+.game.darts .progress{background:rgba(0,0,0,.3);color:#f2c14e}
+.game.darts .go{background:#d6453d;color:#fff}
+.game.bungeo{color:#fff3dc;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 34px,transparent 34px 68px),linear-gradient(180deg,#962f1d,#7f2618)}
+.game.bungeo .name{font-family:"Jua",var(--font-display)}
+.game.bungeo .progress{background:rgba(0,0,0,.25);color:#ffd166}
+.game.bungeo .go{background:#ffd166;color:#7f2618}
+.pics svg.wide{width:150px;height:84px}
 .soon{border:3px dashed rgba(255,255,255,.22);border-radius:26px;padding:22px;display:flex;align-items:center;justify-content:center;gap:12px;
   color:var(--dim-on-night);font-size:19px;font-weight:700;text-align:center;min-height:110px}
 footer{text-align:center;color:var(--dim-on-night);font-size:16px;line-height:1.6}
@@ -133,7 +150,20 @@ const GAMES=[
    art:svg(toast)+svg(donut)+svg(croissant)},
   {id:'sudoku',href:'sudoku/index.html',name:'스도쿠',desc:'4칸 판부터 9칸 판까지 숫자를 한 번씩 채워요',
    key:'sudoku:cleared',stages:7,
-   art:`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" fill="#fff" stroke="#1f2d4a" stroke-width="4"/>`+[25,75].map(v=>`<path d="M${v} 2V98M2 ${v}H98" stroke="#b8c5d8" stroke-width="1.5"/>`).join('')+`<path d="M50 2V98M2 50H98" stroke="#1f2d4a" stroke-width="3.5"/><rect x="52" y="52" width="21" height="21" fill="#f6c945"/>`+[[1,0,0,'#1f2d4a'],[2,1,0,'#2a5bd7'],[3,2,0,'#1f2d4a'],[4,3,0,'#1f2d4a'],[3,0,1,'#2a5bd7'],[4,1,1,'#1f2d4a'],[1,2,1,'#2a5bd7'],[2,3,1,'#1f2d4a'],[2,0,2,'#1f2d4a'],[1,1,2,'#1f2d4a'],[4,2,2,'#2a5bd7'],[4,0,3,'#1f2d4a'],[3,1,3,'#2a5bd7'],[2,2,3,'#1f2d4a'],[1,3,3,'#1f2d4a']].map(([v,c,r,f])=>`<text x="${12.5+c*25}" y="${21+r*25}" font-size="18" font-weight="900" text-anchor="middle" fill="${f}" font-family="sans-serif">${v}</text>`).join('')+`</svg>`}
+   art:`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" fill="#fff" stroke="#1f2d4a" stroke-width="4"/>`+[25,75].map(v=>`<path d="M${v} 2V98M2 ${v}H98" stroke="#b8c5d8" stroke-width="1.5"/>`).join('')+`<path d="M50 2V98M2 50H98" stroke="#1f2d4a" stroke-width="3.5"/><rect x="52" y="52" width="21" height="21" fill="#f6c945"/>`+[[1,0,0,'#1f2d4a'],[2,1,0,'#2a5bd7'],[3,2,0,'#1f2d4a'],[4,3,0,'#1f2d4a'],[3,0,1,'#2a5bd7'],[4,1,1,'#1f2d4a'],[1,2,1,'#2a5bd7'],[2,3,1,'#1f2d4a'],[2,0,2,'#1f2d4a'],[1,1,2,'#1f2d4a'],[4,2,2,'#2a5bd7'],[4,0,3,'#1f2d4a'],[3,1,3,'#2a5bd7'],[2,2,3,'#1f2d4a'],[1,3,3,'#1f2d4a']].map(([v,c,r,f])=>`<text x="${12.5+c*25}" y="${21+r*25}" font-size="18" font-weight="900" text-anchor="middle" fill="${f}" font-family="sans-serif">${v}</text>`).join('')+`</svg>`},
+  {id:'alkkagi',href:'alkkagi/index.html',name:'알까기',desc:'검은 알을 튕겨서 컴퓨터의 흰 알을 떨어뜨려요',
+   key:'alkkagi:cleared',stages:20,
+   art:`<svg class="wide" viewBox="0 0 150 84" aria-hidden="true"><rect x="4" y="4" width="142" height="76" rx="8" fill="#e2b46a"/><g stroke="#7a5426" stroke-width="1.2" opacity=".6"><path d="M14 22H136M14 42H136M14 62H136M30 4V80M60 4V80M90 4V80M120 4V80"/></g>
+     <circle cx="110" cy="24" r="11" fill="#f4f1ea" stroke="#c9c5b9" stroke-width="2"/><circle cx="84" cy="40" r="11" fill="#f4f1ea" stroke="#c9c5b9" stroke-width="2"/><circle cx="50" cy="60" r="11" fill="#1a1a1a"/><path d="M58 54 L96 30" stroke="#f2b705" stroke-width="4" stroke-linecap="round"/></svg>`},
+  {id:'flick',href:'flick/index.html',name:'바둑알 튕기기',desc:'바둑알을 튕겨서 과녁 한가운데에 멈춰 세워요',
+   key:'flick:cleared',stages:20,
+   art:`<svg viewBox="0 0 100 100" aria-hidden="true" style="width:90px;height:90px"><circle cx="50" cy="50" r="46" fill="#3d7fc4"/><circle cx="50" cy="50" r="33" fill="#fff"/><circle cx="50" cy="50" r="21" fill="#e2553f"/><circle cx="50" cy="50" r="9" fill="#fff"/><circle cx="54" cy="52" r="9" fill="#1a1a1a"/></svg>`},
+  {id:'darts',href:'darts/index.html',name:'다트',desc:'움직이는 선을 두 번 멈춰서 과녁을 맞혀요',
+   key:'darts:cleared',stages:20,
+   art:`<svg viewBox="0 0 100 100" aria-hidden="true" style="width:90px;height:90px"><circle cx="50" cy="50" r="48" fill="#111"/><circle cx="50" cy="50" r="40" fill="#d6453d"/><circle cx="50" cy="50" r="36" fill="#f3e6c8"/><circle cx="50" cy="50" r="24" fill="#2f8a57"/><circle cx="50" cy="50" r="20" fill="#111"/><circle cx="50" cy="50" r="7" fill="#2f8a57"/><circle cx="50" cy="50" r="3.5" fill="#d6453d"/><g transform="rotate(-35 60 40)"><rect x="57" y="8" width="5" height="32" fill="#ddd"/><path d="M52 0 L59.5 10 L67 0Z" fill="#f2c14e"/></g></svg>`},
+  {id:'bungeo',href:'bungeoppang/index.html',name:'붕어빵 굽기',desc:'반죽을 붓고 뒤집어서 손님께 붕어빵을 드려요',
+   key:'bungeo:cleared',stages:20,
+   art:`<svg class="wide" viewBox="0 0 150 84" aria-hidden="true"><rect x="2" y="2" width="146" height="80" rx="18" fill="#2b2622"/><g transform="translate(14 8) scale(.95)"><path d="M14 40 C14 18 40 8 70 12 C88 14 96 24 100 30 L116 16 C118 30 118 50 116 64 L100 50 C96 56 88 66 70 68 C40 72 14 62 14 40 Z" fill="#e0a24e" stroke="#7a4a22" stroke-width="2"/><circle cx="30" cy="34" r="4" fill="#4a2414"/><path d="M42 26 Q50 40 42 54 M60 24 Q66 40 60 56 M76 26 Q80 40 76 54" fill="none" stroke="#a8691f" stroke-width="2.5"/></g></svg>`}
 ];
 function cleared(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v.length:0}catch(e){return 0}}
 document.getElementById('games').innerHTML=GAMES.map(g=>{

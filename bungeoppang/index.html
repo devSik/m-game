@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7f2618">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="붕어빵 굽기">
+<title>붕어빵 가게</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="../common/kit.css">
+<style>
+/* Layout: a winter street stall under a red tarp; customer on top, the cast-iron molds in the middle, the tray at the bottom. */
+:root{
+  --bg:#7f2618;--fg:#fff3dc;--fg-soft:#f2c9a8;
+  --panel:#fff3dc;--panel-fg:#4a2414;--panel-edge:#d9b98c;
+  --accent:#e8732c;--accent-deep:#a84d16;--accent-fg:#fff;
+  --alt:#ffd166;--alt-deep:#c99a2e;--alt-fg:#4a2414;--ok:#a6ec9c;
+  --iron:#2b2622;--iron-hi:#4a423b;
+  --font-display:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:dark;
+}
+body{background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 40px,transparent 40px 80px),
+  linear-gradient(180deg,#962f1d,var(--bg) 60%,#5e1b10);background-color:var(--bg)}
+.lives{display:flex;gap:4px;font-size:26px;line-height:1;min-width:84px;justify-content:flex-end}
+.lives .off{opacity:.25;filter:grayscale(1)}
+.customer{display:flex;align-items:center;gap:12px;background:var(--panel);color:var(--panel-fg);border-radius:18px;padding:8px 14px;min-height:76px}
+.customer svg{width:58px;height:58px;flex:none}
+.bubble{flex:1;min-width:0;font-size:clamp(18px,4.6vw,22px);font-weight:700;line-height:1.35;word-break:keep-all}
+.bubble small{display:block;font-size:15px;color:#9a6a45;font-weight:700}
+.customer.happy{animation:happy .6s ease}
+@keyframes happy{0%,100%{transform:none}40%{transform:scale(1.04)}}
+.molds-wrap{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.molds{display:grid;gap:12px}
+.mold{position:relative;border:0;padding:0;border-radius:22px;background:radial-gradient(ellipse at 40% 30%,var(--iron-hi),var(--iron) 70%);
+  box-shadow:inset 0 0 0 4px #1a1613,0 6px 0 #1a1613;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;overflow:hidden}
+.mold:active{transform:translateY(3px)}
+.mold svg{width:86%;height:auto;display:block}
+.mold .cavity{fill:#191512}
+.mold .fish{fill:var(--c,#f1e2b8);stroke:rgba(80,40,10,.45);stroke-width:2}
+.mold .fish-line{fill:none;stroke:rgba(80,40,10,.4);stroke-width:2;stroke-linecap:round}
+.mold .tag{position:absolute;top:8px;left:10px;font-size:15px;font-weight:700;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:99px}
+.mold .label{font-family:var(--font-display);font-size:calc(var(--m,160px)*.13);line-height:1.1;text-align:center;min-height:1.1em}
+.mold .bar2{width:78%;height:12px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-bottom:6px}
+.mold .bar2 i{display:block;height:100%;width:0;border-radius:inherit;background:var(--alt)}
+.mold.flip,.mold.done{box-shadow:inset 0 0 0 5px var(--alt),0 6px 0 #1a1613;animation:ready 1s ease-in-out infinite}
+.mold.flip .bar2 i,.mold.done .bar2 i{background:#ff6b4a}
+.mold.burnt{box-shadow:inset 0 0 0 5px #777,0 6px 0 #1a1613}
+@keyframes ready{50%{box-shadow:inset 0 0 0 9px var(--alt),0 6px 0 #1a1613}}
+.mold .steam{position:absolute;top:6px;right:12px;font-size:22px;opacity:0}
+.mold.side1 .steam,.mold.side2 .steam{animation:steam 1.6s ease-in-out infinite}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+.bottom{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.tray{flex:1 1 200px;background:rgba(0,0,0,.25);border:2px dashed rgba(255,243,220,.4);border-radius:16px;padding:8px 14px;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;min-height:60px}
+.tray b{font-family:var(--font-display);font-weight:400;font-size:28px;color:var(--alt)}
+.fill-pick{display:flex;gap:8px;flex:1 1 200px}
+.fill-pick button{flex:1;min-height:60px;border-radius:14px;border:3px solid transparent;background:var(--panel);color:var(--panel-fg);font-size:20px;font-weight:700}
+.fill-pick button[aria-pressed="true"]{border-color:var(--alt);background:#ffe7a8}
+@media (orientation:landscape) and (max-height:620px){
+  #game{display:grid;grid-template-columns:min(320px,40vw) 1fr;grid-template-rows:auto auto auto minmax(0,1fr) auto;column-gap:16px}
+  #game>*{grid-column:1}
+  #game .molds-wrap{grid-column:2;grid-row:1/-1}
+  .bottom{grid-row:5;flex-direction:column}
+  .tray,.fill-pick{flex:none}
+  .customer{min-height:0;padding:6px 12px}.customer svg{width:44px;height:44px}
+}
+@media (prefers-reduced-motion:reduce){.mold.flip,.mold.done,.mold .steam,.customer.happy{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <a class="back" href="../index.html">‹ 게임 고르기</a>
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 300 150">
+        <rect x="20" y="20" width="260" height="120" rx="24" fill="#2b2622"/>
+        <g transform="translate(40 40) scale(1)"><path d="M14 40 C14 18 40 8 70 12 C88 14 96 24 100 30 L116 16 C118 30 118 50 116 64 L100 50 C96 56 88 66 70 68 C40 72 14 62 14 40 Z" fill="#e0a24e" stroke="#7a4a22" stroke-width="2"/><circle cx="30" cy="34" r="4" fill="#4a2414"/><path d="M42 26 Q50 40 42 54 M60 24 Q66 40 60 56 M76 26 Q80 40 76 54" fill="none" stroke="#a8691f" stroke-width="2.5"/></g>
+        <g transform="translate(150 40)"><path d="M14 40 C14 18 40 8 70 12 C88 14 96 24 100 30 L116 16 C118 30 118 50 116 64 L100 50 C96 56 88 66 70 68 C40 72 14 62 14 40 Z" fill="#f1e2b8" stroke="#7a4a22" stroke-width="2"/><circle cx="30" cy="34" r="4" fill="#4a2414"/></g>
+        <text x="250" y="34" font-size="22">♨</text>
+      </svg>
+    </div>
+    <h1 class="title">붕어빵 굽기</h1>
+    <p class="lead">반죽을 붓고, 알맞게 뒤집고,<br>타기 전에 꺼내서 손님께 드려요.</p>
+    <button class="continue" id="btnContinue"><span class="c-title" id="contTitle">1단계 시작하기</span><span class="c-sub" id="contSub"></span></button>
+    <h2 class="sec">단계 고르기</h2>
+    <div class="levels" id="levels"></div>
+    <button class="toggle" id="optSound" aria-pressed="true"><span class="dot"></span><span>소리 켜짐</span></button>
+    <div class="how">
+      <h2>이렇게 해요</h2>
+      <ul>
+        <li>빈 틀을 누르면 <b>반죽</b>이 들어가요.</li>
+        <li>틀이 노랗게 반짝이며 <b>"뒤집어요!"</b>가 나오면 눌러서 뒤집어요.</li>
+        <li>다시 <b>"꺼내요!"</b>가 나오면 눌러서 꺼내요. 쟁반에 모여요.</li>
+        <li>빨간 막대가 다 줄어들면 <b>타요</b>. 3개가 타면 다시 해야 해요.</li>
+        <li>쟁반에 개수가 모이면 손님께 저절로 드려요.</li>
+        <li>9단계부터는 <b>팥과 슈크림</b>을 골라 넣어요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <header class="bar">
+      <button class="btn" id="btnHome">그만하기</button>
+      <span class="stage-name" id="stageName">1단계</span>
+      <span class="lives" id="lives" aria-label="남은 기회"></span>
+    </header>
+    <div class="customer" id="customer"><span id="face"></span><div class="bubble" id="bubble"></div></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="molds-wrap" id="wrap"><div class="molds" id="molds"></div></div>
+    <div class="bottom">
+      <div class="tray" id="tray"></div>
+      <div class="fill-pick" id="fillPick" hidden>
+        <button id="pickRed" aria-pressed="true">팥 넣기</button>
+        <button id="pickCream" aria-pressed="false">슈크림 넣기</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="result" hidden>
+  <div class="result" role="dialog" aria-labelledby="resTitle">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <p class="best" id="resBest"></p>
+    <div class="actions">
+      <button class="primary" id="btnNext">다음 단계로</button>
+      <button class="secondary" id="btnRetry">다시 하기</button>
+      <button class="secondary" id="btnToHome">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<script src="../common/kit.js"></script>
+<script>
+(() => {
+// 단계: 틀 개수↑, 굽는 시간↓, 타기까지 여유↓, 손님↑, 9단계부터 팥/슈크림 주문
+const STAGES=Array.from({length:20},(_,s)=>({
+  molds:Math.min(6,2+Math.floor(s/3)),
+  cook:+Math.max(2.4,5.5-s*.16).toFixed(2),
+  burn:+Math.max(2.6,6.5-s*.2).toFixed(2),
+  customers:3+Math.floor(s/2),
+  maxOrder:1+Math.floor(s/6),
+  two:s>=8
+}));
+const FILL={red:{name:'팥',color:'#7a2e2e'},cream:{name:'슈크림',color:'#f2cf5b'}};
+const FISH='M14 40 C14 18 40 8 70 12 C88 14 96 24 100 30 L116 16 C118 30 118 50 116 64 L100 50 C96 56 88 66 70 68 C40 72 14 62 14 40 Z';
+const FACES=[['#f6c9a0','#5a3a2a'],['#f1d3b3','#2a2a2a'],['#e9b98f','#8a8a8a'],['#f7d7bd','#6b3f1f']];
+
+const $=id=>document.getElementById(id);
+const moldsEl=$('molds'),wrap=$('wrap');
+let cfg=null,molds=[],tray={red:0,cream:0},queue=[],served=0,burnt=0,lives=3,fill='red',raf=0,last=0,running=false,token=0;
+
+const kit=Kit.create({
+  prefix:'bungeo',stages:STAGES,
+  describe:c=>`틀 ${c.molds}개 · 손님 ${c.customers}명${c.two?' · 팥/슈크림':''}`,
+  tileSub:c=>`손님 ${c.customers}`,
+  recordShort:v=>v?`탄 것 ${v}`:'안 태움',recordLong:v=>v?`탄 붕어빵 ${v}개`:'하나도 안 태운 기록',
+  better:(a,b)=>a<b,
+  start:(i,c)=>startGame(c),
+  stop:()=>{token++;running=false;cancelAnimationFrame(raf)}
+});
+
+/* ---------- 손님 ---------- */
+function makeOrder(){
+  const n=1+Math.floor(Math.random()*cfg.maxOrder);
+  const o={red:0,cream:0};
+  for(let k=0;k<n;k++){if(cfg.two&&Math.random()<.5)o.cream++;else o.red++}
+  return o;
+}
+function faceSVG(k){
+  const [skin,hair]=FACES[k%FACES.length];
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="32" r="24" fill="${skin}"/><path d="M8 28 Q12 6 30 6 Q48 6 52 28 Q44 16 30 16 Q16 16 8 28Z" fill="${hair}"/>
+  <circle cx="22" cy="32" r="3" fill="#3a2418"/><circle cx="38" cy="32" r="3" fill="#3a2418"/><ellipse cx="16" cy="40" rx="4" ry="2.5" fill="#ff9aa8" opacity=".7"/><ellipse cx="44" cy="40" rx="4" ry="2.5" fill="#ff9aa8" opacity=".7"/>
+  <path d="M24 44 Q30 49 36 44" fill="none" stroke="#3a2418" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+}
+const orderText=o=>[o.red?`팥 ${o.red}개`:'',o.cream?`슈크림 ${o.cream}개`:''].filter(Boolean).join(', ');
+function showCustomer(){
+  const o=queue[0];
+  if(!o){$('bubble').innerHTML='';return}
+  $('face').innerHTML=faceSVG(served);
+  $('bubble').innerHTML=`${cfg.two?orderText(o):`붕어빵 ${o.red}개`} 주세요!<small>손님 ${served+1} / ${cfg.customers}</small>`;
+}
+function tryServe(){
+  const o=queue[0];if(!o)return;
+  if(tray.red>=o.red&&tray.cream>=o.cream){
+    tray.red-=o.red;tray.cream-=o.cream;queue.shift();served++;
+    kit.tone(880,.15);kit.tone(1175,.25,.1);kit.buzz(30);
+    const c=$('customer');c.classList.remove('happy');void c.offsetWidth;c.classList.add('happy');
+    $('bubble').innerHTML='감사합니다! 맛있겠어요<small>손님 '+served+' / '+cfg.customers+'</small>';
+    renderTray();
+    if(served>=cfg.customers){running=false;kit.finish({win:true,record:burnt,text:`손님 ${cfg.customers}명께 모두 드렸어요!<br>${burnt?`탄 붕어빵 ${burnt}개`:'하나도 안 태우셨어요'}`});return}
+    const my=token;setTimeout(()=>{if(my===token){showCustomer();tryServe()}},1100);
+  }
+}
+function renderTray(){
+  $('tray').innerHTML=cfg.two?`쟁반 · 팥 <b>${tray.red}</b> · 슈크림 <b>${tray.cream}</b>`:`쟁반에 붕어빵 <b>${tray.red}</b>개`;
+}
+function renderLives(){$('lives').innerHTML=[0,1,2].map(k=>`<span class="${k<lives?'':'off'}">♥</span>`).join('')}
+
+/* ---------- 틀 ---------- */
+function startGame(c){
+  cfg=c;token++;tray={red:0,cream:0};served=0;burnt=0;lives=3;fill='red';
+  queue=Array.from({length:c.customers},makeOrder);
+  molds=Array.from({length:c.molds},()=>({state:'empty',t:0,fill:'red'}));
+  moldsEl.innerHTML=molds.map((_,i)=>`<button class="mold" data-i="${i}"><span class="tag"></span><span class="steam">♨</span>
+    <svg viewBox="0 0 130 80" aria-hidden="true"><path class="cavity" d="${FISH}" transform="translate(65 40) scale(1.08) translate(-65 -40)"/><g class="bread"><path class="fish" d="${FISH}"/><circle cx="30" cy="34" r="4" fill="#4a2414"/><path class="fish-line" d="M42 26 Q50 40 42 54 M60 24 Q66 40 60 56 M76 26 Q80 40 76 54"/></g></svg>
+    <span class="label"></span><span class="bar2"><i></i></span></button>`).join('');
+  $('fillPick').hidden=!c.two;setFill('red');
+  layout();renderTray();renderLives();showCustomer();
+  molds.forEach((_,i)=>paintMold(i));
+  kit.say('빈 틀을 눌러 반죽을 부으세요');
+  running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function layout(){
+  if(!cfg)return;
+  const n=cfg.molds,gap=12;
+  const W=wrap.clientWidth,H=wrap.clientHeight;if(!W||!H)return;
+  // 2열·3열 중 틀이 더 크게 보이는 쪽을 고른다
+  let cols=2,w=0;
+  for(const c of [2,3]){if(c>n)continue;const rows=Math.ceil(n/c);const cw=Math.min((W-gap*(c-1))/c,((H-gap*(rows-1)-10)/rows)*1.35,260);if(cw>w+4){w=cw;cols=c}}
+  w=Math.floor(w);
+  moldsEl.style.gridTemplateColumns=`repeat(${cols},${w}px)`;
+  moldsEl.style.setProperty('--m',w+'px');
+  moldsEl.querySelectorAll('.mold').forEach(m=>{m.style.width=w+'px';m.style.height=Math.round(w/1.35)+'px'});
+}
+if(window.ResizeObserver)new ResizeObserver(layout).observe(wrap);
+
+function mix(a,b,p){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const c=[16,8,0].map(s=>Math.round(((pa>>s)&255)*(1-p)+((pb>>s)&255)*p));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function colorOf(m){
+  const p=Math.min(1,m.t/(m.state==='side1'||m.state==='side2'?cfg.cook:cfg.burn));
+  switch(m.state){
+    case 'side1':case 'side2':return mix('#f3e6c0','#e0a24e',p);
+    case 'flip':case 'done':return mix('#e0a24e','#8a5426',p*p);
+    case 'burnt':return '#3a2a1f';
+    default:return 'transparent';
+  }
+}
+const LABEL={empty:'눌러서 반죽 붓기',side1:'굽는 중…',flip:'뒤집어요!',side2:'굽는 중…',done:'꺼내요!',burnt:'탔어요 (눌러서 버리기)'};
+function paintMold(i){
+  const m=molds[i],el=moldsEl.children[i];if(!el)return;
+  el.className='mold '+m.state;
+  el.querySelector('.bread').style.display=m.state==='empty'?'none':'';
+  el.querySelector('.fish').style.setProperty('--c',colorOf(m));
+  el.querySelector('.label').textContent=LABEL[m.state];
+  el.querySelector('.tag').textContent=cfg.two&&m.state!=='empty'?FILL[m.fill].name:'';
+  el.querySelector('.tag').style.display=cfg.two&&m.state!=='empty'?'':'none';
+  const bar=el.querySelector('.bar2 i');
+  const full=m.state==='side1'||m.state==='side2'?cfg.cook:cfg.burn;
+  bar.style.width=m.state==='empty'||m.state==='burnt'?'0%':(m.state==='flip'||m.state==='done'?(1-m.t/full)*100:m.t/full*100)+'%';
+  el.setAttribute('aria-label',`${i+1}번 틀: ${LABEL[m.state]}`);
+}
+function tap(i){
+  if(!running)return;kit.audio();
+  const m=molds[i];
+  switch(m.state){
+    case 'empty':m.state='side1';m.t=0;m.fill=cfg.two?fill:'red';kit.noise(.25,.12);kit.say(cfg.two?`${FILL[m.fill].name} 붕어빵을 굽기 시작했어요`:'반죽을 부었어요. 익을 때까지 기다려요');break;
+    case 'side1':case 'side2':kit.say('아직 덜 익었어요. 조금만 기다리세요');kit.tone(300,.08,0,.06,'triangle');return;
+    case 'flip':m.state='side2';m.t=0;kit.tone(520,.08);kit.tone(700,.1,.06);kit.say('잘 뒤집었어요!','good');break;
+    case 'done':m.state='empty';m.t=0;tray[m.fill]++;kit.tone(880,.12);kit.say('맛있게 구워졌어요!','good');renderTray();tryServe();break;
+    case 'burnt':m.state='empty';m.t=0;kit.say('탄 붕어빵을 버렸어요');break;
+  }
+  paintMold(i);
+}
+moldsEl.addEventListener('click',e=>{const b=e.target.closest('.mold');if(b)tap(+b.dataset.i)});
+function setFill(f){fill=f;$('pickRed').setAttribute('aria-pressed',f==='red');$('pickCream').setAttribute('aria-pressed',f==='cream')}
+$('pickRed').addEventListener('click',()=>{setFill('red');kit.tone(600,.05,0,.06)});
+$('pickCream').addEventListener('click',()=>{setFill('cream');kit.tone(600,.05,0,.06)});
+
+function loop(t){
+  const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(running){
+    molds.forEach((m,i)=>{
+      if(m.state==='empty'||m.state==='burnt')return;
+      m.t+=dt;
+      if((m.state==='side1'||m.state==='side2')&&m.t>=cfg.cook){
+        m.state=m.state==='side1'?'flip':'done';m.t=0;
+        kit.tone(m.state==='flip'?740:988,.2,0,.14);
+        kit.say(m.state==='flip'?`${i+1}번 틀을 뒤집어 주세요!`:`${i+1}번 틀을 꺼내 주세요!`);
+      }else if((m.state==='flip'||m.state==='done')&&m.t>=cfg.burn){
+        m.state='burnt';m.t=0;burnt++;lives--;renderLives();
+        kit.tone(200,.35,0,.12,'sawtooth');kit.buzz(120);
+        kit.say(lives>0?`앗, 탔어요! 기회가 ${lives}번 남았어요`:'세 개가 탔어요','bad');
+        if(lives<=0){running=false;kit.finish({win:false,text:`붕어빵 3개가 탔어요.<br>손님 ${cfg.customers}명 중 <b>${served}명</b>께 드렸어요.`});}
+      }
+      paintMold(i);
+    });
+  }
+  raf=requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2d2119">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="알까기">
+<title>알까기 한 판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="../common/kit.css">
+<style>
+/* Layout: a walnut table with a kaya-wood go board; the board is the whole game, the score sits above it. */
+:root{
+  --bg:#2d2119;--fg:#f6ecdc;--fg-soft:#cdb79b;
+  --panel:#f6ecdc;--panel-fg:#2d2119;--panel-edge:#c9b08c;
+  --accent:#c4442f;--accent-deep:#8e2c1d;--accent-fg:#fff;
+  --alt:#e9b949;--alt-deep:#a8801c;--alt-fg:#2d2119;--ok:#86d694;
+  --font-display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:dark;
+}
+body{background:
+  repeating-linear-gradient(95deg,rgba(255,255,255,.025) 0 3px,transparent 3px 11px),
+  radial-gradient(ellipse at 50% 30%,#3d2d22,var(--bg) 75%);background-color:var(--bg)}
+.side-me{color:#1b1b1b;background:#f6ecdc;border-radius:99px;padding:2px 12px}
+.side-cpu{color:#1b1b1b;background:#fff;border-radius:99px;padding:2px 12px}
+.info span{display:inline-flex;align-items:center;gap:6px}
+.dotb,.dotw{width:18px;height:18px;border-radius:50%;display:inline-block}
+.dotb{background:radial-gradient(circle at 35% 30%,#666,#111)}
+.dotw{background:radial-gradient(circle at 35% 30%,#fff,#c9c5b9)}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <a class="back" href="../index.html">‹ 게임 고르기</a>
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 300 170">
+        <defs>
+          <radialGradient id="hb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#666"/><stop offset=".4" stop-color="#222"/><stop offset="1" stop-color="#050505"/></radialGradient>
+          <radialGradient id="hw" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#f1efe8"/><stop offset="1" stop-color="#c9c5b9"/></radialGradient>
+        </defs>
+        <rect x="20" y="10" width="260" height="150" rx="10" fill="#e2b46a"/>
+        <g stroke="#7a5426" stroke-width="1.5" opacity=".7">
+          <path d="M40 30H260M40 60H260M40 90H260M40 120H260M40 150H260"/>
+          <path d="M50 10V160M90 10V160M130 10V160M170 10V160M210 10V160M250 10V160"/>
+        </g>
+        <circle cx="236" cy="42" r="16" fill="url(#hw)"/>
+        <circle cx="270" cy="20" r="16" fill="url(#hw)" opacity=".55"/>
+        <circle cx="176" cy="72" r="16" fill="url(#hw)"/>
+        <circle cx="96" cy="128" r="16" fill="url(#hb)"/>
+        <circle cx="150" cy="96" r="16" fill="url(#hb)"/>
+        <path d="M162 86 L220 50" stroke="#f2b705" stroke-width="6" stroke-linecap="round"/>
+        <path d="M228 45 L214 48 L222 58 Z" fill="#f2b705"/>
+      </svg>
+    </div>
+    <h1 class="title">알까기</h1>
+    <p class="lead">내 검은 알을 튕겨서<br>컴퓨터의 흰 알을 판 밖으로 떨어뜨려요.</p>
+    <button class="continue" id="btnContinue"><span class="c-title" id="contTitle">1단계 시작하기</span><span class="c-sub" id="contSub"></span></button>
+    <h2 class="sec">단계 고르기</h2>
+    <div class="levels" id="levels"></div>
+    <button class="toggle" id="optSound" aria-pressed="true"><span class="dot"></span><span>소리 켜짐</span></button>
+    <div class="how">
+      <h2>이렇게 해요</h2>
+      <ul>
+        <li>내 <b>검은 알</b>을 손가락으로 누른 채 <b>뒤로 당겼다가 놓으면</b> 반대쪽으로 튕겨 나가요.</li>
+        <li>많이 당길수록 세게 나가요. 화살표 색이 초록 → 노랑 → 빨강으로 바뀌어요.</li>
+        <li>컴퓨터와 한 번씩 번갈아 쳐요. <b>흰 알을 모두 떨어뜨리면</b> 이겨요.</li>
+        <li>어디를 칠지 모르겠으면 <b>도움</b> 버튼을 누르세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <header class="bar">
+      <button class="btn" id="btnHome">그만하기</button>
+      <span class="stage-name" id="stageName">1단계</span>
+      <button class="btn alt" id="btnHelp">도움</button>
+    </header>
+    <div class="info"><span><i class="dotb"></i>내 알 <b id="myCount">5</b></span><span><i class="dotw"></i>컴퓨터 <b id="cpuCount">2</b></span></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="stage-wrap" id="wrap"><canvas id="cv" aria-label="알까기 판"></canvas></div>
+  </section>
+</div>
+
+<div class="overlay" id="result" hidden>
+  <div class="result" role="dialog" aria-labelledby="resTitle">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <p class="best" id="resBest"></p>
+    <div class="actions">
+      <button class="primary" id="btnNext">다음 단계로</button>
+      <button class="gold" id="btnRetry">다시 하기</button>
+      <button class="secondary" id="btnToHome">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<script src="../common/kit.js"></script>
+<script src="../common/stones.js"></script>
+<script>
+(() => {
+const W=1000,H=1000,R=38,FRICTION=900,MAX_SPEED=2050,MAX_PULL=280;
+// 단계: 컴퓨터 알 수와 컴퓨터 솜씨(조준 오차)가 조금씩 늘어난다
+const STAGES=Array.from({length:20},(_,s)=>({
+  me:5,cpu:Math.min(7,2+Math.floor(s/3)),
+  err:+(0.34*(1-s/19)+0.035).toFixed(3),     // 컴퓨터 조준 오차(라디안)
+  pow:+(0.28*(1-s/19)+0.06).toFixed(3)       // 컴퓨터 힘 조절 오차
+}));
+const level=s=>s.err>.25?'컴퓨터 초보':s.err>.15?'컴퓨터 보통':s.err>.08?'컴퓨터 잘함':'컴퓨터 고수';
+
+const cv=document.getElementById('cv'),wrap=document.getElementById('wrap');
+let ctx=null,world=null,turn='off',cfg=null,hintShot=null,hintUntil=0,raf=0,last=0,token=0,shotTeam=null,shots=0;
+
+const kit=Kit.create({
+  prefix:'alkkagi',stages:STAGES,
+  describe:(c)=>`내 알 ${c.me}개 · 컴퓨터 알 ${c.cpu}개 · ${level(c)}`,
+  tileSub:c=>`흰 알 ${c.cpu}`,
+  recordShort:v=>`${v}알`,recordLong:v=>`${v}알 남기고 이긴 기록`,
+  better:(a,b)=>a>b,
+  start:(i,c)=>startGame(c),
+  stop:()=>{token++;turn='off';cancelAnimationFrame(raf)}
+});
+
+function layout(){const f=Kit.fitCanvas(cv,wrap,W,H);if(f)ctx=f.ctx}
+if(window.ResizeObserver)new ResizeObserver(()=>{layout()}).observe(wrap);
+
+function startGame(c){
+  cfg=c;token++;hintShot=null;shots=0;
+  world=Stones.world({W,H,friction:FRICTION});
+  const xs=[200,350,500,650,800];
+  for(let k=0;k<c.me;k++)world.add(xs[k],800,'black',R);
+  const cpuPos=[[500,200],[300,200],[700,200],[400,300],[600,300],[200,300],[800,300]];
+  Kit.shuffle(cpuPos.slice(1,3));
+  for(let k=0;k<c.cpu;k++)world.add(cpuPos[k][0],cpuPos[k][1],'white',R);
+  layout();updateInfo();
+  turn='me';kit.say('내 차례예요. 검은 알을 뒤로 당겼다 놓으세요');
+  last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function updateInfo(){
+  document.getElementById('myCount').textContent=world.alive('black').length;
+  document.getElementById('cpuCount').textContent=world.alive('white').length;
+}
+
+/* ---------- 조준 계산 (컴퓨터, 그리고 '도움' 버튼) ---------- */
+function plan(myTeam){
+  const mine=world.alive(myTeam),enemy=world.alive(myTeam==='black'?'white':'black');
+  let best=null;
+  for(const s of mine)for(const t of enemy){
+    const dx=t.x-s.x,dy=t.y-s.y,d=Math.hypot(dx,dy),ux=dx/d,uy=dy/d;
+    // 가는 길에 다른 알이 있으면 감점
+    let blocked=0;
+    for(const o of world.alive()){
+      if(o===s||o===t)continue;
+      const px=o.x-s.x,py=o.y-s.y,proj=px*ux+py*uy;
+      if(proj>0&&proj<d&&Math.abs(px*uy-py*ux)<R*2)blocked++;
+    }
+    const kx=ux>0?(W-t.x)/ux:ux<0?t.x/-ux:1e9,ky=uy>0?(H-t.y)/uy:uy<0?t.y/-uy:1e9,edge=Math.min(kx,ky);
+    const vt=Math.sqrt(2*FRICTION*(edge+70)),vc=vt/((1+.9)/2),v0=Math.sqrt(vc*vc+2*FRICTION*Math.max(0,d-2*R));
+    const score=v0+blocked*4000+(v0>MAX_SPEED?(v0-MAX_SPEED)*3:0);
+    if(!best||score<best.score)best={score,s,t,vx:ux*Math.min(v0,MAX_SPEED),vy:uy*Math.min(v0,MAX_SPEED)};
+  }
+  return best;
+}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+
+function shoot(b,vx,vy,team){
+  b.vx=vx;b.vy=vy;shotTeam=team;turn='moving';hintShot=null;
+  kit.noise(.05,.25);
+}
+async function cpuTurn(){
+  const my=token;
+  turn='cpu';kit.say('컴퓨터 차례예요…');
+  await Kit.wait(1000);if(my!==token)return;
+  const p=plan('white');if(!p){afterStop();return}
+  const ang=Math.atan2(p.vy,p.vx)+gauss()*cfg.err;
+  const sp=Math.min(MAX_SPEED,Math.hypot(p.vx,p.vy)*(1+(Math.random()*2-1)*cfg.pow));
+  shoot(p.s,Math.cos(ang)*sp,Math.sin(ang)*sp,'white');
+}
+function afterStop(){
+  updateInfo();
+  const me=world.alive('black').length,cpu=world.alive('white').length;
+  if(!cpu||!me){
+    turn='over';
+    if(!cpu&&me)kit.finish({win:true,record:me,text:`흰 알을 모두 떨어뜨렸어요.<br>내 알 <b>${me}개</b>가 남았어요.`});
+    else if(!cpu&&!me)kit.finish({win:false,title:'비겼어요',text:'두 알이 함께 떨어졌어요.<br>한 번 더 해 볼까요?'});
+    else kit.finish({win:false,text:`내 알이 모두 떨어졌어요.<br>흰 알이 <b>${cpu}개</b> 남았어요.`});
+    return;
+  }
+  if(shotTeam==='black'){cpuTurn()}
+  else{turn='me';kit.say('내 차례예요. 검은 알을 뒤로 당겼다 놓으세요')}
+}
+
+/* ---------- 손가락 조작 ---------- */
+const aimState=Stones.aim({
+  canvas:cv,size:{w:W},maxPull:MAX_PULL,maxSpeed:MAX_SPEED,
+  enabled:()=>turn==='me',
+  pick:(x,y)=>{let best=null,bd=R*2.2;for(const b of world.alive('black')){const d=Math.hypot(b.x-x,b.y-y);if(d<bd){bd=d;best=b}}return best},
+  onMiss:()=>{if(turn==='me')kit.say('검은 알을 눌러서 뒤로 당기세요','bad')},
+  onTap:()=>kit.say('누른 채로 뒤로 쭉 당겼다가 놓으세요','bad'),
+  onShot:(b,vx,vy)=>{shots++;shoot(b,vx,vy,'black');kit.say('')}
+});
+document.getElementById('btnHelp').addEventListener('click',()=>{
+  if(turn!=='me')return;
+  const p=plan('black');if(!p)return;
+  hintShot=p;hintUntil=performance.now()+3500;
+  kit.say('노란 화살표 쪽으로 쳐 보세요. 반대로 당기면 돼요','good');
+});
+
+/* ---------- 그리기 ---------- */
+function drawBoard(){
+  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#e8bd72');g.addColorStop(1,'#d9a75a');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(120,80,30,.07)';ctx.lineWidth=6;
+  for(let y=15;y<H;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(W*.3,y+10,W*.7,y-10,W,y+4);ctx.stroke()}
+  ctx.strokeStyle='rgba(70,45,15,.55)';ctx.lineWidth=2.5;
+  const m=50,step=(W-2*m)/18;
+  for(let k=0;k<19;k++){const p=m+k*step;ctx.beginPath();ctx.moveTo(m,p);ctx.lineTo(W-m,p);ctx.moveTo(p,m);ctx.lineTo(p,H-m);ctx.stroke()}
+  ctx.fillStyle='rgba(70,45,15,.7)';
+  for(const a of [3,9,15])for(const b of [3,9,15]){ctx.beginPath();ctx.arc(m+a*step,m+b*step,7,0,Math.PI*2);ctx.fill()}
+  ctx.strokeStyle='rgba(60,35,10,.5)';ctx.lineWidth=8;ctx.strokeRect(4,4,W-8,H-8);
+}
+function drawHint(t){
+  if(!hintShot||t>hintUntil){hintShot=null;return}
+  const {s,vx,vy}=hintShot,sp=Math.hypot(vx,vy),ux=vx/sp,uy=vy/sp,L=R*1.4+260*(sp/MAX_SPEED);
+  const a=.55+.45*Math.sin(t/150);
+  ctx.save();ctx.globalAlpha=a;ctx.lineWidth=R*.42;ctx.lineCap='round';ctx.strokeStyle='#f2c230';
+  ctx.beginPath();ctx.moveTo(s.x+ux*R*1.15,s.y+uy*R*1.15);ctx.lineTo(s.x+ux*L,s.y+uy*L);ctx.stroke();
+  const hx=s.x+ux*(L+R*.5),hy=s.y+uy*(L+R*.5);
+  ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx-ux*R*.9-uy*R*.6,hy-uy*R*.9+ux*R*.6);ctx.lineTo(hx-ux*R*.9+uy*R*.6,hy-uy*R*.9-ux*R*.6);ctx.closePath();ctx.fillStyle='#f2c230';ctx.fill();
+  ctx.lineWidth=R*.18;ctx.strokeStyle='#f2c230';ctx.beginPath();ctx.arc(hintShot.t.x,hintShot.t.y,R*1.35,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
+function loop(t){
+  const dt=Math.min(.033,(t-last)/1000);last=t;
+  if(world&&ctx){
+    if(turn==='moving'){
+      const r=world.step(dt);
+      if(r.hit>120)kit.noise(.04,Math.min(.5,r.hit/3000));
+      r.fell.forEach(b=>{kit.tone(b.team==='white'?660:300,.25,0,.12,'triangle');kit.tone(b.team==='white'?880:220,.3,.1,.1,'triangle');
+        kit.say(b.team==='white'?'흰 알이 떨어졌어요!':'앗, 내 알이 떨어졌어요',b.team==='white'?'good':'bad');if(b.team==='white')kit.buzz(30)});
+      if(r.fell.length)updateInfo();
+      if(!world.moving())afterStop();
+    }else world.step(dt);
+    ctx.clearRect(0,0,W,H);drawBoard();
+    const pulse=turn==='me'&&!aimState.b?`rgba(242,194,48,${.35+.35*Math.sin(t/260)})`:null;
+    for(const b of world.bodies)Stones.draw(ctx,b,b.alive&&b.team==='black'?pulse:null);
+    drawHint(t);
+    Stones.drawAim(ctx,aimState,260);
+  }
+  raf=requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>
