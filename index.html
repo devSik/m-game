@@ -101,6 +101,19 @@ h1{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(40px
 .game.bungeo .progress{background:rgba(0,0,0,.25);color:#ffd166}
 .game.bungeo .go{background:#ffd166;color:#7f2618}
 .pics svg.wide{width:150px;height:84px}
+.game.cafe{color:#5a2f3a;background:radial-gradient(circle at 12px 12px,rgba(255,111,145,.16) 3px,transparent 4px) 0 0/30px 30px,#fde7ec}
+.game.cafe .name{font-family:"Jua",var(--font-display)}
+.game.cafe .progress{background:#fff;color:#d1456a}
+.game.cafe .go{background:#ff6f91;color:#fff}
+.cafe .pics svg{height:92px;width:auto}
+.game.caveman{color:#fdf6e3;background:radial-gradient(ellipse at 80% 0%,#8fd3ff55,transparent 60%),linear-gradient(180deg,#4f8a4a,#3d6b3a)}
+.game.caveman .name{font-family:"Black Han Sans",var(--font-display);font-weight:400}
+.game.caveman .progress{background:rgba(0,0,0,.25);color:#ffd166}
+.game.caveman .go{background:#e0602a;color:#fff}
+.game.fivesec{color:#1f2b26;background:radial-gradient(circle at 1px 1px,rgba(31,43,38,.08) 1px,transparent 1.5px) 0 0/20px 20px,#dcefe5}
+.game.fivesec .name{font-family:"Black Han Sans",var(--font-display);font-weight:400}
+.game.fivesec .progress{background:#fff;color:#a8302a}
+.game.fivesec .go{background:#e0483e;color:#fff}
 .soon{border:3px dashed rgba(255,255,255,.22);border-radius:26px;padding:22px;display:flex;align-items:center;justify-content:center;gap:12px;
   color:var(--dim-on-night);font-size:19px;font-weight:700;text-align:center;min-height:110px}
 footer{text-align:center;color:var(--dim-on-night);font-size:16px;line-height:1.6}
@@ -163,7 +176,19 @@ const GAMES=[
    art:`<svg viewBox="0 0 100 100" aria-hidden="true" style="width:90px;height:90px"><circle cx="50" cy="50" r="48" fill="#111"/><circle cx="50" cy="50" r="40" fill="#d6453d"/><circle cx="50" cy="50" r="36" fill="#f3e6c8"/><circle cx="50" cy="50" r="24" fill="#2f8a57"/><circle cx="50" cy="50" r="20" fill="#111"/><circle cx="50" cy="50" r="7" fill="#2f8a57"/><circle cx="50" cy="50" r="3.5" fill="#d6453d"/><g transform="rotate(-35 60 40)"><rect x="57" y="8" width="5" height="32" fill="#ddd"/><path d="M52 0 L59.5 10 L67 0Z" fill="#f2c14e"/></g></svg>`},
   {id:'bungeo',href:'bungeoppang/index.html',name:'붕어빵 굽기',desc:'반죽을 붓고 뒤집어서 손님께 붕어빵을 드려요',
    key:'bungeo:cleared',stages:20,
-   art:`<svg class="wide" viewBox="0 0 150 84" aria-hidden="true"><rect x="2" y="2" width="146" height="80" rx="18" fill="#2b2622"/><g transform="translate(14 8) scale(.95)"><path d="M14 40 C14 18 40 8 70 12 C88 14 96 24 100 30 L116 16 C118 30 118 50 116 64 L100 50 C96 56 88 66 70 68 C40 72 14 62 14 40 Z" fill="#e0a24e" stroke="#7a4a22" stroke-width="2"/><circle cx="30" cy="34" r="4" fill="#4a2414"/><path d="M42 26 Q50 40 42 54 M60 24 Q66 40 60 56 M76 26 Q80 40 76 54" fill="none" stroke="#a8691f" stroke-width="2.5"/></g></svg>`}
+   art:`<svg class="wide" viewBox="0 0 150 84" aria-hidden="true"><rect x="2" y="2" width="146" height="80" rx="18" fill="#2b2622"/><g transform="translate(14 8) scale(.95)"><path d="M14 40 C14 18 40 8 70 12 C88 14 96 24 100 30 L116 16 C118 30 118 50 116 64 L100 50 C96 56 88 66 70 68 C40 72 14 62 14 40 Z" fill="#e0a24e" stroke="#7a4a22" stroke-width="2"/><circle cx="30" cy="34" r="4" fill="#4a2414"/><path d="M42 26 Q50 40 42 54 M60 24 Q66 40 60 56 M76 26 Q80 40 76 54" fill="none" stroke="#a8691f" stroke-width="2.5"/></g></svg>`},
+  {id:'cafe',href:'cafe/index.html',name:'디저트 카페',desc:'손님 주문대로 탕후루와 케이크를 만들어 드려요',
+   key:'cafe:cleared',stages:20,
+   art:`<svg viewBox="0 0 100 160" aria-hidden="true"><path d="M50 157V30" stroke="#c99a5b" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="128" r="14" fill="#e8434f"/><circle cx="50" cy="102" r="14" fill="#f7962a"/><circle cx="50" cy="76" r="14" fill="#e8434f"/><circle cx="50" cy="52" r="11" fill="#7b4bb3"/><ellipse cx="45" cy="72" rx="2.5" ry="5" fill="#fff" opacity=".8"/><ellipse cx="45" cy="98" rx="2.5" ry="5" fill="#fff" opacity=".8"/><ellipse cx="45" cy="124" rx="2.5" ry="5" fill="#fff" opacity=".8"/></svg><svg viewBox="0 0 160 130" aria-hidden="true" style="height:80px"><ellipse cx="80" cy="118" rx="72" ry="9" fill="#fff"/><rect x="24" y="60" width="112" height="55" rx="10" fill="#f3d48e"/><rect x="24" y="85" width="112" height="7" fill="#fff6e0"/><path d="M24 72V64Q24 56 32 56H128Q136 56 136 64V72Q128 80 120 72Q110 80 100 72Q90 80 80 72Q70 80 60 72Q50 80 40 72Q32 80 24 72Z" fill="#fffaf0"/><circle cx="58" cy="48" r="8" fill="#d01f3c"/><circle cx="102" cy="48" r="8" fill="#d01f3c"/><ellipse cx="80" cy="50" rx="11" ry="6" fill="#fff"/><ellipse cx="80" cy="43" rx="7" ry="4.5" fill="#fff"/></svg>`},
+  {id:'caveman',href:'caveman/index.html',name:'원시인 모험',desc:'돌도끼를 던져 공룡을 물리치고 동굴까지 가요',
+   key:'caveman:cleared',stages:20,
+   art:`<svg class="wide" viewBox="0 0 150 84" aria-hidden="true"><rect x="0" y="0" width="150" height="84" rx="12" fill="#8fd3ff"/><path d="M60 66L90 22L104 22L134 66Z" fill="#a88a74"/><path d="M90 22L104 22L100 30L94 28Z" fill="#e8603a"/><rect x="0" y="66" width="150" height="18" fill="#a86b3c"/><rect x="0" y="62" width="150" height="7" rx="3" fill="#6abf4b"/>
+     <g transform="translate(36 64)"><rect x="-6" y="-12" width="5" height="12" fill="#e8b083"/><rect x="2" y="-12" width="5" height="12" fill="#e8b083"/><path d="M-9-11H9L8-24H-8Z" fill="#d9822b"/><circle cx="1" cy="-31" r="8" fill="#f2c59a"/><path d="M-8-30L-9-37L-4-36L-3-42L1-38L4-43L6-38L10-39L8-32Q1-35-8-30Z" fill="#5a3418"/><circle cx="5" cy="-31" r="1.4" fill="#222"/></g>
+     <g transform="translate(66 40) rotate(40)"><rect x="-1.5" y="-8" width="3" height="15" fill="#8a5a32"/><path d="M-1-9L7-11L8-4L-1-4Z" fill="#9aa0a6"/></g>
+     <g transform="translate(112 64) scale(-.9 .9)"><path d="M-18-24L-38-12L-16-14Z" fill="#6cc04a"/><ellipse cx="0" cy="-22" rx="22" ry="15" fill="#6cc04a"/><circle cx="20" cy="-34" r="12" fill="#6cc04a"/><circle cx="23" cy="-37" r="4" fill="#fff"/><circle cx="24.5" cy="-37" r="2.2" fill="#222"/><rect x="-12" y="-12" width="8" height="12" fill="#4f9a33"/><rect x="6" y="-12" width="8" height="12" fill="#4f9a33"/></g></svg>`},
+  {id:'fivesec',href:'fivesec/index.html',name:'5초 맞추기',desc:'눌러서 시작하고 딱 5초에 다시 눌러요',
+   key:'fivesec:cleared',stages:20,
+   art:`<svg viewBox="0 0 100 100" aria-hidden="true" style="width:90px;height:90px"><rect x="40" y="2" width="20" height="10" rx="4" fill="#a8302a"/><circle cx="50" cy="56" r="40" fill="#fff" stroke="#e0483e" stroke-width="7"/><text x="50" y="66" text-anchor="middle" font-size="26" font-weight="900" font-family="sans-serif" fill="#1f2b26">5.00</text></svg>`}
 ];
 function cleared(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v.length:0}catch(e){return 0}}
 document.getElementById('games').innerHTML=GAMES.map(g=>{

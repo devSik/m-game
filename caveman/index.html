@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3d6b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="원시인 모험">
+<title>원시인 모험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="../common/kit.css">
+<style>
+/* Layout: a jungle-green frame around a side-scrolling stone-age world; four chunky stone buttons under (or beside) it. */
+:root{
+  --bg:#3d6b3a;--fg:#fdf6e3;--fg-soft:#cfe3b8;
+  --panel:#fdf6e3;--panel-fg:#4a3020;--panel-edge:#c9b48c;
+  --accent:#e0602a;--accent-deep:#a8421a;--accent-fg:#fff;
+  --alt:#ffd166;--alt-deep:#c99a2e;--alt-fg:#4a3020;--ok:#b9f28c;
+  --stone:#8c8174;--stone-edge:#5f564c;
+  --font-display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:dark;
+}
+body{background:radial-gradient(ellipse at 20% 0%,#4f8a4a,transparent 60%),radial-gradient(ellipse at 90% 100%,#2c5229,transparent 60%),var(--bg)}
+.lives{display:flex;gap:3px;font-size:24px;line-height:1;min-width:84px;justify-content:flex-end;color:#ff6b6b}
+.lives .off{opacity:.25;filter:grayscale(1)}
+h1.title{font-weight:400}
+.stage-wrap canvas{box-shadow:0 0 0 4px rgba(0,0,0,.25)}
+.pad{display:flex;justify-content:space-between;gap:12px;padding-top:4px}
+.grp{display:flex;gap:10px}
+.ctl{width:clamp(74px,21vw,110px);height:clamp(74px,21vw,104px);border:0;border-radius:22px;background:var(--stone);color:#fff;
+  font-family:var(--font-display);font-size:clamp(20px,5.4vw,26px);box-shadow:inset 0 -6px 0 var(--stone-edge),0 5px 0 #3b352f;touch-action:none;
+  display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.ctl.arrow{font-size:clamp(30px,8vw,40px)}
+.ctl.throw{background:#d98b3a;box-shadow:inset 0 -6px 0 #a3601f,0 5px 0 #6e3f12}
+.ctl.jump{background:#4f9fd6;box-shadow:inset 0 -6px 0 #2f6f9e,0 5px 0 #1f4a6b}
+.ctl.on{transform:translateY(4px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 #3b352f;filter:brightness(1.12)}
+@media (orientation:landscape) and (max-height:620px){
+  #game{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto minmax(0,1fr);column-gap:12px}
+  #game>.bar{grid-column:1/-1}
+  #game>.msg{grid-column:2;min-height:30px}
+  #game>.stage-wrap{grid-column:2;grid-row:3}
+  .pad{display:contents}
+  .grp{grid-row:2/4;flex-direction:column;justify-content:flex-end;padding-bottom:6px}
+  .grp.l{grid-column:1}.grp.r{grid-column:3}
+  .ctl{width:84px;height:clamp(64px,22vh,96px)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <a class="back" href="../index.html">‹ 게임 고르기</a>
+    <div class="hero" aria-hidden="true"><canvas id="heroCv" width="600" height="300" style="width:100%;max-width:300px;border-radius:18px"></canvas></div>
+    <h1 class="title">원시인 모험</h1>
+    <p class="lead">돌도끼를 던져 공룡을 물리치고<br>오른쪽 끝 동굴까지 가요.</p>
+    <button class="continue" id="btnContinue"><span class="c-title" id="contTitle">1단계 시작하기</span><span class="c-sub" id="contSub"></span></button>
+    <h2 class="sec">단계 고르기</h2>
+    <div class="levels" id="levels"></div>
+    <button class="toggle" id="optSound" aria-pressed="true"><span class="dot"></span><span>소리 켜짐</span></button>
+    <div class="how">
+      <h2>이렇게 해요</h2>
+      <ul>
+        <li><b>◀ ▶</b>를 누르고 있으면 걸어가요.</li>
+        <li><b>점프</b>로 구덩이와 공룡을 뛰어넘어요.</li>
+        <li><b>던지기</b>로 돌도끼를 던져요. 누르고 있으면 계속 던져요.</li>
+        <li>공룡 머리 위로 뛰어내려 밟아도 물리칠 수 있어요.</li>
+        <li>공룡에 부딪히거나 구덩이에 빠지면 하트가 하나 줄어요. 하트가 다 없어지면 다시 해요.</li>
+        <li>가는 길의 <b>고기</b>를 모으고, <b>하트</b>를 먹으면 하나 늘어나요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <header class="bar">
+      <button class="btn" id="btnHome">그만하기</button>
+      <span class="stage-name" id="stageName">1단계</span>
+      <span class="lives" id="lives" aria-label="남은 하트"></span>
+    </header>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="stage-wrap" id="wrap"><canvas id="cv" aria-label="원시인 모험 게임 화면"></canvas></div>
+    <div class="pad">
+      <div class="grp l"><button class="ctl arrow" data-c="left" aria-label="왼쪽">◀</button><button class="ctl arrow" data-c="right" aria-label="오른쪽">▶</button></div>
+      <div class="grp r"><button class="ctl throw" data-c="throw">던지기</button><button class="ctl jump" data-c="jump">점프</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="result" hidden>
+  <div class="result" role="dialog" aria-labelledby="resTitle">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <p class="best" id="resBest"></p>
+    <div class="actions">
+      <button class="primary" id="btnNext">다음 단계로</button>
+      <button class="secondary" id="btnRetry">다시 하기</button>
+      <button class="secondary" id="btnToHome">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<script src="../common/kit.js"></script>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+const VH=460,GY=400,G=1800,JUMP=800,SPEED=230,HEARTS=5;
+// 단계: 길이↑, 공룡 수·속도↑, 3단계부터 구덩이, 4단계부터 바위 발판, 6단계부터 익룡, 10단계부터 큰 공룡
+const STAGES=Array.from({length:20},(_,s)=>({
+  s,len:2000+s*170,enemies:3+Math.round(s*.75),speed:42+s*2.6,
+  pits:s>=2,pitMin:Math.min(120,56+s*4),pitMax:Math.min(150,76+s*5),
+  ledges:s>=3,ptero:s>=5?Math.min(.38,.16+(s-5)*.02):0,big:s>=9?Math.min(.3,.14+(s-9)*.02):0
+}));
+
+const cv=$('cv'),wrap=$('wrap');
+let ctx=null,VW=600,cfg=null,lv=null,p=null,axes=[],fx=[],keys={},running=false,raf=0,last=0,token=0,t0=0,elapsed=0,hearts=HEARTS,meat=0,camX=0,tAll=0,cool=0,said={};
+
+const kit=Kit.create({
+  prefix:'caveman',stages:STAGES,
+  describe:c=>`공룡 ${c.enemies}마리${c.pits?' · 구덩이':''}${c.ptero?' · 익룡':''}${c.big?' · 큰 공룡':''}`,
+  tileSub:c=>`공룡 ${c.enemies}`,
+  recordShort:v=>Kit.fmtTime(v),recordLong:v=>Kit.fmtTime(v),
+  better:(a,b)=>a<b,
+  start:(i,c)=>startGame(c),
+  stop:()=>{token++;running=false;cancelAnimationFrame(raf);keys={};document.querySelectorAll('.ctl.on').forEach(b=>b.classList.remove('on'))}
+});
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- 판 만들기 (매번 새로) ---------- */
+function makeLevel(c){
+  const segs=[],ledges=[],enemies=[],items=[];
+  let x=0;const end=c.len;
+  let first=true;
+  while(x<end){
+    const w=first?rnd(700,900):rnd(420,820)-c.s*6;first=false;
+    const x2=Math.min(end+700,x+w);
+    const prev=segs[segs.length-1];
+    if(prev&&prev.x2===x)prev.x2=x2;else segs.push({x1:x,x2});x=x2;
+    if(x>=end)break;
+    if(c.pits&&Math.random()<.75){const pw=rnd(c.pitMin,c.pitMax);x+=pw}
+  }
+  const last=segs[segs.length-1];if(last.x2<end+700)last.x2=end+700;
+  const cave=end+420;
+  if(c.ledges)segs.forEach((sg,i)=>{
+    if(i===0||sg.x2-sg.x1<360||Math.random()<.35)return;
+    const w=rnd(150,220),lx=rnd(sg.x1+60,sg.x2-w-60);
+    ledges.push({x1:lx,x2:lx+w,top:GY-110});
+    for(let k=0;k<3;k++)items.push({x:lx+w/2+(k-1)*44,y:GY-150,type:'meat'});
+  });
+  // 땅 위 고기
+  segs.forEach((sg,i)=>{if(i&&Math.random()<.6)items.push({x:rnd(sg.x1+50,sg.x2-50),y:GY-40,type:'meat'})});
+  if(c.s>=4){const sg=segs[Math.floor(segs.length/2)];items.push({x:(sg.x1+sg.x2)/2,y:GY-150,type:'heart'})}
+  // 공룡: 시작 지점 600 이후, 동굴 앞 250 전까지 고르게
+  const span=cave-250-650;
+  for(let k=0;k<c.enemies;k++){
+    let ex=650+span*(k+rnd(.15,.85))/c.enemies;
+    const r=Math.random();
+    if(r<c.ptero){enemies.push({type:'ptero',x:ex+300,y:GY-72,by:GY-72,hp:1,w:58,h:34,dir:-1,sp:c.speed*1.3,ph:rnd(0,6)});continue}
+    const sg=segs.find(g=>ex>=g.x1+40&&ex<=g.x2-40)||segs.reduce((b,g)=>Math.abs((g.x1+g.x2)/2-ex)<Math.abs((b.x1+b.x2)/2-ex)?g:b);
+    ex=Math.max(sg.x1+50,Math.min(sg.x2-50,ex));
+    const big=r<c.ptero+c.big;
+    enemies.push({type:big?'big':'dino',x:ex,y:GY,hp:big?3:1,max:big?3:1,w:big?86:52,h:big?76:46,dir:Math.random()<.5?-1:1,
+      sp:c.speed*(big?.75:1),min:sg.x1+30,max:Math.min(sg.x2,cave-150)-30});
+  }
+  return {segs,ledges,enemies,items,cave,end};
+}
+
+/* ---------- 시작 ---------- */
+function startGame(c){
+  cfg=c;token++;lv=makeLevel(c);
+  p={x:120,y:GY,vx:0,vy:0,f:1,ground:true,coyote:0,inv:0,kb:0,safe:120,throwT:0,walk:0,hurtT:0};
+  axes=[];fx=[];keys={};hearts=HEARTS;meat=0;elapsed=0;camX=0;cool=0;said={};
+  renderLives();resize();
+  kit.say('▶를 누르고 있으면 오른쪽으로 가요');
+  running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function renderLives(){$('lives').innerHTML=Array.from({length:Math.max(HEARTS,hearts)},(_,k)=>`<span class="${k<hearts?'':'off'}">♥</span>`).join('')}
+function resize(){
+  const W=wrap.clientWidth,H=wrap.clientHeight;if(!W||!H)return;
+  VW=Math.round(Math.max(420,Math.min(1000,VH*W/H)));
+  const r=Kit.fitCanvas(cv,wrap,VW,VH);if(r)ctx=r.ctx;
+  if(!running&&lv)draw();
+}
+if(window.ResizeObserver)new ResizeObserver(resize).observe(wrap);else addEventListener('resize',resize);
+
+/* ---------- 조작 ---------- */
+function press(c,on){
+  if(on&&!keys[c]){
+    kit.audio();
+    if(c==='jump')jump();
+    if(c==='throw'){cool=0;}
+  }
+  keys[c]=on;
+  document.querySelectorAll(`.ctl[data-c="${c}"]`).forEach(b=>b.classList.toggle('on',on));
+}
+document.querySelectorAll('.ctl').forEach(b=>{
+  const c=b.dataset.c;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}press(c,true)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>press(c,false)));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+const KEYMAP={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',' ':'jump',z:'throw',x:'throw',Z:'throw',X:'throw',Control:'throw'};
+addEventListener('keydown',e=>{const c=KEYMAP[e.key];if(c&&!$('game').hidden){e.preventDefault();if(!e.repeat)press(c,true)}});
+addEventListener('keyup',e=>{const c=KEYMAP[e.key];if(c)press(c,false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};document.querySelectorAll('.ctl.on').forEach(b=>b.classList.remove('on'))}});
+
+function jump(){
+  if(!running)return;
+  if(p.ground||p.coyote>0){p.vy=-JUMP;p.ground=false;p.coyote=0;kit.tone(520,.08,0,.1);kit.tone(780,.1,.05,.08)}
+}
+function throwAxe(){
+  if(axes.length>=3)return;
+  axes.push({x:p.x+p.f*20,y:p.y-46,vx:p.f*560+p.vx*.4,vy:-330,r:0});
+  p.throwT=.2;kit.noise(.08,.15);kit.tone(300,.06,0,.06,'triangle');
+}
+
+/* ---------- 한 걸음 ---------- */
+function surfaces(){return lv.segs.map(s=>({x1:s.x1,x2:s.x2,top:GY,seg:true})).concat(lv.ledges)}
+function step(dt){
+  elapsed+=dt;tAll+=dt;
+  // 걷기
+  let dir=(keys.right?1:0)-(keys.left?1:0);
+  if(p.kb>0){p.kb-=dt;p.vx=-p.f*200}else{p.vx=dir*SPEED;if(dir)p.f=dir}
+  p.x=Math.max(20,Math.min(lv.cave+40,p.x+p.vx*dt));
+  if(dir&&p.ground)p.walk+=dt;
+  // 떨어지기
+  p.vy=Math.min(1400,p.vy+G*dt);
+  let ny=p.y+p.vy*dt;const wasGround=p.ground;p.ground=false;
+  if(p.vy>=0)for(const s of surfaces()){
+    if(p.x+12>s.x1&&p.x-12<s.x2&&p.y<=s.top+2&&ny>=s.top){ny=s.top;p.vy=0;p.ground=true;if(s.seg&&p.x>s.x1+40&&p.x<s.x2-40)p.safe=p.x;break}
+  }
+  p.y=ny;
+  p.coyote=p.ground?.12:(wasGround?.12:Math.max(0,p.coyote-dt));
+  if(p.inv>0)p.inv-=dt;if(p.throwT>0)p.throwT-=dt;
+  // 던지기 (누르고 있으면 계속)
+  cool-=dt;if(keys.throw&&cool<=0){throwAxe();cool=.42}
+  // 구덩이
+  if(p.y>VH+80){
+    hurt(true);
+    if(hearts>0){p.x=p.safe-30;p.y=GY-120;p.vy=0;p.inv=1.6}
+    return;
+  }
+  // 도끼
+  axes.forEach(a=>{a.vy+=1300*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.r+=dt*14*Math.sign(a.vx||1)});
+  axes=axes.filter(a=>a.y<GY+10&&a.x>camX-60&&a.x<camX+VW+60&&!a.dead);
+  // 공룡
+  lv.enemies.forEach(e=>{
+    if(e.dead){e.dead+=dt;return}
+    const near=e.x<camX+VW+160&&e.x>camX-200;
+    if(!near)return;
+    if(e.hit>0)e.hit-=dt;
+    if(e.type==='ptero'){e.ph+=dt*3;e.x-=e.sp*dt;e.y=e.by+Math.sin(e.ph)*22}
+    else{e.x+=e.dir*e.sp*dt;if(e.x<e.min){e.x=e.min;e.dir=1}if(e.x>e.max){e.x=e.max;e.dir=-1}}
+    const top=e.type==='ptero'?e.y-e.h/2:e.y-e.h,bot=e.type==='ptero'?e.y+e.h/2:e.y;
+    // 도끼에 맞음
+    for(const a of axes){if(!a.dead&&Math.abs(a.x-e.x)<e.w/2+16&&a.y>top-14&&a.y<bot+10){a.dead=true;damage(e);break}}
+    if(e.dead)return;
+    // 원시인과 부딪힘
+    if(Math.abs(p.x-e.x)<e.w/2+12&&p.y>top+4&&p.y-60<bot){
+      if(p.vy>80&&p.y-top<26){damage(e,true);p.vy=-560}
+      else if(p.inv<=0){p.f=e.x>p.x?1:-1;p.kb=.22;p.vy=-360;hurt()}
+    }
+  });
+  // 아이템
+  lv.items.forEach(it=>{
+    if(it.got)return;
+    if(Math.abs(p.x-it.x)<30&&p.y>it.y-20&&p.y-64<it.y+16){
+      it.got=true;
+      if(it.type==='meat'){meat++;kit.tone(880,.08,0,.1);kit.tone(1175,.1,.06,.08);fx.push({x:it.x,y:it.y,t:0,txt:'+1'})}
+      else{hearts++;renderLives();kit.tone(660,.1);kit.tone(990,.2,.08);fx.push({x:it.x,y:it.y,t:0,txt:'♥ +1'});kit.say('하트가 하나 늘었어요!','good')}
+    }
+  });
+  fx.forEach(f=>f.t+=dt);fx=fx.filter(f=>f.t<.9);
+  // 안내
+  const ne=lv.enemies.find(e=>!e.dead&&e.x>p.x&&e.x-p.x<VW*.6);
+  if(ne&&!said.enemy){said.enemy=1;kit.say('공룡이에요! 던지기를 눌러 돌도끼를 던져요')}
+  const pit=lv.segs.find(s=>s.x2>p.x&&s.x2-p.x<260&&s.x2<lv.end);
+  if(pit&&!said.pit){said.pit=1;kit.say('구덩이가 있어요! 점프로 넘어가요')}
+  if(lv.cave-p.x<VW*.5&&!said.cave){said.cave=1;kit.say('동굴이 보여요! 조금만 더 가요','good')}
+  // 동굴 도착
+  if(p.x>=lv.cave&&p.ground){
+    running=false;keys={};
+    [523,659,784,1047].forEach((f,i)=>kit.tone(f,.3,i*.1,.12));
+    kit.finish({win:true,record:Math.round(elapsed*1000),text:`동굴에 도착했어요!<br>고기 <b>${meat}개</b>를 모았어요 · 걸린 시간 ${Kit.fmtTime(elapsed*1000)}`,delay:700});
+  }
+  // 카메라
+  camX=Math.max(0,Math.min(lv.cave+260-VW,p.x-VW*.36));
+}
+function damage(e,stomp){
+  e.hp--;e.hit=.25;
+  kit.tone(stomp?440:660,.08,0,.12,'square');
+  if(e.hp<=0){e.dead=.001;kit.tone(880,.1,.06,.1);fx.push({x:e.x,y:(e.type==='ptero'?e.y:e.y-e.h)-10,t:0,txt:'퐁!'});
+    if(Math.random()<.4)lv.items.push({x:e.x,y:GY-40,type:'meat'})}
+  else kit.say(`큰 공룡이에요! ${e.hp}번 더 맞혀요`);
+}
+function hurt(pit){
+  hearts--;renderLives();p.inv=1.6;kit.buzz(120);
+  kit.tone(220,.25,0,.14,'sawtooth');
+  if(hearts<=0){
+    running=false;keys={};
+    kit.finish({win:false,text:`하트를 모두 잃었어요.<br>동굴까지 <b>${Math.max(0,Math.round((lv.cave-p.x)/100))}걸음</b> 남았었어요.`});
+    return;
+  }
+  kit.say(pit?`구덩이에 빠졌어요. 하트가 ${hearts}개 남았어요`:`아야! 하트가 ${hearts}개 남았어요`,'bad');
+}
+
+/* ---------- 그리기 ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function drawBg(c,cam,W){
+  const g=c.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#e9f8ff');c.fillStyle=g;c.fillRect(0,0,W,VH);
+  c.fillStyle='#fff3b0';c.beginPath();c.arc(W-90,70,34,0,7);c.fill();
+  // 먼 산과 화산
+  const o1=-(cam*.15)%600;
+  for(let k=-1;k<W/600+2;k++){
+    const bx=o1+k*600;
+    c.fillStyle='#b5d6a3';c.beginPath();c.moveTo(bx,GY);c.lineTo(bx+150,GY-170);c.lineTo(bx+300,GY);c.lineTo(bx+420,GY-130);c.lineTo(bx+600,GY);c.fill();
+    c.fillStyle='#a88a74';c.beginPath();c.moveTo(bx+230,GY);c.lineTo(bx+330,GY-210);c.lineTo(bx+370,GY-210);c.lineTo(bx+470,GY);c.fill();
+    c.fillStyle='#e8603a';c.beginPath();c.moveTo(bx+330,GY-210);c.lineTo(bx+370,GY-210);c.lineTo(bx+360,GY-190);c.lineTo(bx+340,GY-195);c.fill();
+    c.fillStyle='rgba(255,255,255,.7)';[0,1,2].forEach(i=>{c.beginPath();c.arc(bx+350+i*14,GY-232-i*20+Math.sin(tAll*1.5+i)*4,12+i*4,0,7);c.fill()});
+  }
+  // 가까운 야자수
+  const o2=-(cam*.45)%420;
+  for(let k=-1;k<W/420+2;k++){
+    const tx=o2+k*420+80;
+    c.strokeStyle='#8a5a32';c.lineWidth=10;c.beginPath();c.moveTo(tx,GY);c.quadraticCurveTo(tx+14,GY-80,tx+6,GY-150);c.stroke();
+    c.fillStyle='#4f9a3f';
+    for(let a=0;a<5;a++){const an=-Math.PI/2+(a-2)*.65;c.beginPath();c.ellipse(tx+6+Math.cos(an)*34,GY-150+Math.sin(an)*20+12,40,11,an,0,7);c.fill()}
+  }
+}
+function drawGround(c){
+  lv.segs.forEach(s=>{
+    c.fillStyle='#a86b3c';c.fillRect(s.x1,GY,s.x2-s.x1,VH-GY);
+    c.fillStyle='#8f5a30';for(let x=s.x1+20;x<s.x2-10;x+=46){c.beginPath();c.arc(x,GY+30+((x*7)%20),4,0,7);c.fill()}
+    c.fillStyle='#6abf4b';rr(s.x1-4,GY-6,s.x2-s.x1+8,16,8);c.fill();
+  });
+  lv.ledges.forEach(l=>{
+    c.fillStyle='#9c8a78';rr(l.x1,l.top,l.x2-l.x1,30,12);c.fill();
+    c.fillStyle='#7a6a5a';rr(l.x1+10,l.top+18,l.x2-l.x1-20,10,5);c.fill();
+    c.fillStyle='#6abf4b';rr(l.x1-2,l.top-4,l.x2-l.x1+4,10,5);c.fill();
+  });
+  // 동굴
+  const x=lv.cave;
+  c.fillStyle='#7d7166';c.beginPath();c.moveTo(x-110,GY+4);c.quadraticCurveTo(x-100,GY-200,x+30,GY-210);c.quadraticCurveTo(x+170,GY-200,x+190,GY+4);c.fill();
+  c.fillStyle='#2b2420';c.beginPath();c.moveTo(x-40,GY+2);c.quadraticCurveTo(x-36,GY-120,x+30,GY-122);c.quadraticCurveTo(x+96,GY-120,x+100,GY+2);c.fill();
+  c.fillStyle='#c9a46a';rr(x-150,GY-96,92,40,6);c.fill();c.fillStyle='#8a5a32';c.fillRect(x-108,GY-56,8,56);
+  c.fillStyle='#4a3020';c.font='26px "Black Han Sans",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('동굴',x-104,GY-75);
+}
+function drawMeat(c,x,y){
+  c.save();c.translate(x,y+Math.sin(tAll*4+x)*3);
+  c.fillStyle='#f5ead8';c.beginPath();c.arc(-16,0,6,0,7);c.arc(16,0,6,0,7);c.fill();c.fillRect(-16,-3,32,6);
+  c.fillStyle='#c0503a';c.beginPath();c.ellipse(0,0,13,11,0,0,7);c.fill();c.fillStyle='#e07a5a';c.beginPath();c.ellipse(-3,-3,6,4,0,0,7);c.fill();
+  c.restore();
+}
+function drawHeart(c,x,y){
+  c.save();c.translate(x,y+Math.sin(tAll*4)*4);c.scale(1.4,1.4);c.fillStyle='#ff5a6e';c.beginPath();
+  c.moveTo(0,8);c.bezierCurveTo(-14,-2,-8,-14,0,-6);c.bezierCurveTo(8,-14,14,-2,0,8);c.fill();c.restore();
+}
+function drawPlayer(c){
+  if(p.inv>0&&Math.floor(p.inv*10)%2)return;
+  const k=p.ground&&Math.abs(p.vx)>1?Math.sin(p.walk*14)*7:0;
+  c.save();c.translate(p.x,p.y);c.scale(p.f,1);
+  // 다리
+  c.fillStyle='#e8b083';rr(-11+k,-24,9,24,4);c.fill();rr(3-k,-24,9,24,4);c.fill();
+  c.fillStyle='#6b4226';rr(-13+k,-6,13,7,3);c.fill();rr(1-k,-6,13,7,3);c.fill();
+  // 털옷
+  c.fillStyle='#d9822b';c.beginPath();c.moveTo(-17,-22);c.lineTo(17,-22);c.lineTo(15,-48);c.lineTo(-15,-48);c.closePath();c.fill();
+  c.beginPath();for(let i=0;i<5;i++){c.lineTo(-17+i*8.5,-22);c.lineTo(-13+i*8.5,-17)}c.lineTo(17,-22);c.fill();
+  c.fillStyle='#8a4a14';[[-8,-38],[5,-30],[8,-43],[-6,-27]].forEach(([a,b])=>{c.beginPath();c.arc(a,b,2.8,0,7);c.fill()});
+  // 팔
+  c.strokeStyle='#e8b083';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(4,-42);
+  if(p.throwT>0)c.lineTo(26,-54);else c.lineTo(10,-26);c.stroke();
+  // 머리
+  c.fillStyle='#f2c59a';c.beginPath();c.arc(2,-62,16,0,7);c.fill();
+  c.fillStyle='#5a3418';c.beginPath();c.moveTo(-15,-60);
+  [[-18,-74],[-10,-72],[-8,-84],[0,-76],[6,-86],[10,-76],[18,-78],[15,-64]].forEach(([a,b])=>c.lineTo(a,b));
+  c.quadraticCurveTo(2,-70,-15,-60);c.fill();
+  c.fillStyle='#fff';c.beginPath();c.ellipse(-4,-80,9,3,-.4,0,7);c.fill();c.beginPath();c.arc(-12,-77,3.4,0,7);c.arc(4,-83,3.4,0,7);c.fill();
+  c.fillStyle='#2a1a10';c.beginPath();c.arc(9,-62,2.6,0,7);c.fill();
+  c.fillStyle='#ff9a8a';c.globalAlpha=.6;c.beginPath();c.ellipse(4,-55,4,2.4,0,0,7);c.fill();c.globalAlpha=1;
+  c.strokeStyle='#2a1a10';c.lineWidth=2;c.beginPath();c.arc(10,-56,4,.2,1.6);c.stroke();
+  c.restore();
+}
+function drawAxe(c,a){
+  c.save();c.translate(a.x,a.y);c.rotate(a.r);
+  c.fillStyle='#8a5a32';rr(-3,-16,6,30,3);c.fill();
+  c.fillStyle='#9aa0a6';c.beginPath();c.moveTo(-2,-18);c.lineTo(14,-22);c.lineTo(16,-8);c.lineTo(-2,-8);c.closePath();c.fill();
+  c.strokeStyle='#5f6368';c.lineWidth=2;c.stroke();c.restore();
+}
+function drawEnemy(c,e){
+  if(e.dead>.5)return;
+  c.save();
+  if(e.dead){c.globalAlpha=1-e.dead*2;c.translate(e.x,e.y-e.dead*60)}else c.translate(e.x,e.y);
+  if(e.hit>0&&!e.dead)c.filter='brightness(1.8)';
+  if(e.type==='ptero'){
+    c.scale(e.dir,1);const fl=Math.sin(e.ph*3)*14;
+    c.fillStyle='#8f63cf';c.beginPath();c.moveTo(-6,-2);c.lineTo(-30,-10-fl);c.lineTo(-10,6);c.fill();c.beginPath();c.moveTo(6,-2);c.lineTo(30,-10-fl);c.lineTo(10,6);c.fill();
+    c.fillStyle='#a87be6';c.beginPath();c.ellipse(0,0,16,10,0,0,7);c.fill();
+    c.beginPath();c.arc(-16,-6,9,0,7);c.fill();c.fillStyle='#ffb347';c.beginPath();c.moveTo(-22,-6);c.lineTo(-38,-2);c.lineTo(-22,-1);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.arc(-17,-8,3.4,0,7);c.fill();c.fillStyle='#222';c.beginPath();c.arc(-18,-8,1.8,0,7);c.fill();
+  }else{
+    const big=e.type==='big',S=big?1.55:1,walk=Math.sin(tAll*8+e.x*.01)*4;
+    c.scale(e.dir*S,S);
+    const body=big?'#f08a3c':'#6cc04a',dark=big?'#c4621c':'#4f9a33',belly=big?'#ffd39a':'#c9ef9a';
+    if(big){c.fillStyle='#e8c34a';[-16,-4,8].forEach(x=>{c.beginPath();c.moveTo(x-7,-34);c.lineTo(x,-48);c.lineTo(x+7,-34);c.fill()})}
+    else{c.fillStyle=dark;[-14,-4,6].forEach(x=>{c.beginPath();c.moveTo(x-5,-36);c.lineTo(x,-44);c.lineTo(x+5,-36);c.fill()})}
+    c.fillStyle=body;c.beginPath();c.moveTo(-18,-24);c.lineTo(-38,-12);c.lineTo(-16,-14);c.fill();
+    c.fillStyle=dark;rr(-12+walk,-12,8,12,3);c.fill();rr(6-walk,-12,8,12,3);c.fill();
+    c.fillStyle=body;c.beginPath();c.ellipse(0,-22,22,15,0,0,7);c.fill();
+    c.fillStyle=belly;c.beginPath();c.ellipse(4,-17,12,8,0,0,7);c.fill();
+    c.fillStyle=body;c.beginPath();c.arc(20,-34,12,0,7);c.fill();
+    c.fillStyle='#fff';c.beginPath();c.arc(23,-37,4.2,0,7);c.fill();c.fillStyle='#222';c.beginPath();c.arc(24.5,-37,2.3,0,7);c.fill();
+    c.fillStyle='#ff9aa8';c.globalAlpha=.7;c.beginPath();c.ellipse(24,-29,3.5,2,0,0,7);c.fill();c.globalAlpha=1;
+    c.strokeStyle='#2a3a1a';c.lineWidth=1.8;c.beginPath();c.arc(28,-31,3,.3,1.8);c.stroke();
+    c.filter='none';
+    if(big&&!e.dead){c.scale(e.dir/S,1/S);c.fillStyle='#ff5a6e';c.font='18px sans-serif';c.textAlign='center';c.fillText('♥'.repeat(e.hp),0,-90)}
+  }
+  c.restore();
+}
+function draw(){
+  if(!ctx||!lv)return;
+  const c=ctx;
+  drawBg(c,camX,VW);
+  c.save();c.translate(-Math.round(camX),0);
+  drawGround(c);
+  lv.items.forEach(it=>{if(!it.got&&it.x>camX-40&&it.x<camX+VW+40)(it.type==='meat'?drawMeat:drawHeart)(c,it.x,it.y)});
+  lv.enemies.forEach(e=>{if(e.x>camX-120&&e.x<camX+VW+120)drawEnemy(c,e)});
+  axes.forEach(a=>drawAxe(c,a));
+  drawPlayer(c);
+  fx.forEach(f=>{c.globalAlpha=1-f.t/.9;c.fillStyle='#fff';c.strokeStyle='#4a3020';c.lineWidth=5;c.font='26px "Black Han Sans",sans-serif';c.textAlign='center';
+    c.strokeText(f.txt,f.x,f.y-f.t*50);c.fillText(f.txt,f.x,f.y-f.t*50);c.globalAlpha=1});
+  c.restore();
+  // 위쪽: 동굴까지 막대, 고기 수
+  const bw=Math.min(360,VW*.5),bx=(VW-bw)/2;
+  c.fillStyle='rgba(0,0,0,.25)';rr(bx,14,bw,14,7);c.fill();
+  c.fillStyle='#ffd166';rr(bx,14,Math.max(14,bw*Math.min(1,p.x/lv.cave)),14,7);c.fill();
+  c.fillStyle='#2b2420';c.beginPath();c.arc(bx+bw+14,21,10,Math.PI,0);c.fill();
+  c.fillStyle='rgba(255,255,255,.85)';rr(10,8,112,34,17);c.fill();
+  drawMeat(c,36,25);c.fillStyle='#4a3020';c.font='24px "Black Han Sans",sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('× '+meat,58,26);
+}
+function loop(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(running){const n=2;for(let i=0;i<n&&running;i++)step(dt/n)}
+  draw();
+  raf=requestAnimationFrame(loop);
+}
+
+/* 시작 화면 그림 */
+(function hero(){
+  const h=$('heroCv'),c=h.getContext('2d'),save=ctx;
+  ctx=c;lv={segs:[{x1:-50,x2:700}],ledges:[],cave:520,end:0,items:[],enemies:[]};
+  c.save();c.scale(600/600,300/VH*1.0);c.translate(0,-20);
+  drawBg(c,0,600);drawGround(c);
+  p={x:150,y:GY,vx:0,f:1,inv:0,ground:true,walk:0,throwT:.1};
+  c.save();c.translate(150,GY);c.scale(1.5,1.5);c.translate(-150,-GY);drawPlayer(c);c.restore();
+  drawAxe(c,{x:260,y:GY-110,r:.8});
+  drawEnemy(c,{type:'dino',x:360,y:GY,dir:-1,w:52,h:46,hp:1});
+  c.restore();
+  ctx=save;lv=null;p=null;
+})();
+})();
+</script>
+</body>
+</html>

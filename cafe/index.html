@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fde7ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="디저트 카페">
+<title>디저트 카페</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="../common/kit.css">
+<style>
+/* Layout: a little pastel dessert shop. Guest and order bubble on the decorated wall, wooden counter with the dessert
+   being built, ingredient buttons below. Coins buy wallpaper and aprons; finished desserts fill a picture book. */
+:root{
+  --bg:#fde7ec;--fg:#5a2f3a;--fg-soft:#a0616f;
+  --panel:#ffffff;--panel-fg:#5a2f3a;--panel-edge:#f0c3cf;
+  --accent:#ff6f91;--accent-deep:#d1456a;--accent-fg:#fff;
+  --alt:#3fb3a2;--alt-deep:#2a8577;--alt-fg:#fff;--ok:#24935a;
+  --wood:#f1d3ad;--wood-edge:#d9ad7c;
+  --wall:#fff4e6;
+  --font-display:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+body{background:radial-gradient(circle at 12px 12px,rgba(255,111,145,.13) 3px,transparent 4px) 0 0/30px 30px,var(--bg)}
+#game{width:100%;max-width:620px;margin:0 auto;justify-content:center}
+.col{display:contents}
+.lives{display:flex;gap:4px;font-size:26px;line-height:1;min-width:84px;justify-content:flex-end;color:var(--accent)}
+.lives .off{opacity:.22;filter:grayscale(1)}
+.info{gap:4px 16px}
+
+/* 손님과 말풍선 */
+.scene{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:10px 10px 16px;border-radius:20px;background:var(--wall);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),0 3px 0 var(--panel-edge);overflow:hidden}
+.guest{width:clamp(62px,17vw,92px);flex:none;transition:transform .35s,opacity .35s}
+.guest svg{display:block;width:100%;height:auto}
+.guest.enter{animation:enter .45s cubic-bezier(.3,.8,.4,1.2)}
+.guest.happy{animation:hop .5s ease 2}
+.guest.leave{transform:translateX(-40px);opacity:0}
+@keyframes enter{from{transform:translateX(-50px);opacity:0}}
+@keyframes hop{50%{transform:translateY(-10px)}}
+.bubble{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#fff;color:var(--panel-fg);border-radius:18px;padding:8px 12px;
+  box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.bubble::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:#fff}
+.bubble .pic{flex:none;height:clamp(64px,17vw,100px);display:flex}
+.bubble .pic svg{height:100%;width:auto}
+.bubble .pic.tall{height:clamp(88px,23vw,128px);margin-block:-4px}
+.bubble .otext{min-width:0;font-size:clamp(16px,4.2vw,20px);font-weight:700;line-height:1.35;word-break:keep-all}
+.bubble .oname{display:block;font-family:var(--font-display);font-size:clamp(21px,5.6vw,27px);line-height:1.15;color:var(--accent-deep)}
+.bubble .oname.rb{background:linear-gradient(90deg,#ff5a5f,#ffa94d,#e5b800,#3fbf5f,#4dabf7,#9c7cf4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bubble.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.patience{position:absolute;left:12px;right:12px;bottom:6px;height:7px;border-radius:9px;background:rgba(0,0,0,.12);overflow:hidden}
+.patience i{display:block;height:100%;width:100%;border-radius:inherit;background:var(--ok)}
+.float{position:absolute;right:16px;top:8px;font-family:var(--font-display);font-size:28px;color:#c98a00;text-shadow:0 2px 0 #fff;animation:float 1.2s ease-out forwards;pointer-events:none}
+@keyframes float{to{transform:translateY(-26px);opacity:0}}
+
+/* 조리대 */
+.counter{flex:1;min-height:92px;max-height:380px;display:flex;gap:10px}
+.plate{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;border-radius:20px;padding:6px 8px 8px;
+  background:linear-gradient(transparent 62%,var(--wood) 62%);box-shadow:inset 0 -6px 0 var(--wood-edge);overflow:hidden}
+.plate .baker{position:absolute;left:4px;bottom:6px;width:clamp(46px,13vw,76px)}
+.plate .baker svg{display:block;width:100%;height:auto}
+.plate .dish{height:100%;max-height:230px;display:flex;align-items:flex-end;justify-content:center;margin-left:clamp(34px,10vw,60px)}
+.plate .dish svg{height:100%;width:auto;max-width:100%}
+.plate .dish.pop svg{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.05)}}
+.tools{flex:none;width:clamp(108px,29vw,150px);display:flex;flex-direction:column;gap:8px}
+.tools button{flex:1;min-height:46px;border:0;border-radius:14px;font-size:18px;font-weight:700;background:var(--panel);color:var(--panel-fg);box-shadow:0 4px 0 var(--panel-edge)}
+.tools #btnServe{flex:1.6;font-family:var(--font-display);font-size:clamp(23px,6vw,28px);font-weight:400;background:var(--accent);color:#fff;box-shadow:0 5px 0 var(--accent-deep)}
+.tools button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--panel-edge)}
+
+/* 재료 */
+.sheets,.palette{display:grid;gap:8px}
+.sheets button{min-height:50px;border:3px solid transparent;border-radius:14px;background:#fff7e8;color:var(--panel-fg);font-size:18px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 0 var(--wood-edge);white-space:nowrap}
+.sheets button i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 -5px 0 rgba(0,0,0,.12)}
+.sheets button[aria-pressed="true"]{border-color:var(--alt)}
+.ing{min-height:66px;border:0;border-radius:16px;background:#fff;color:var(--panel-fg);box-shadow:0 4px 0 var(--panel-edge);padding:4px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:700;line-height:1.15;word-break:keep-all;text-align:center}
+.ing svg{width:36px;height:36px;flex:none}
+.ing.syrup{background:#fff6dc}
+.ing.rainbow{background:linear-gradient(135deg,#ffe3e3,#fff3bf,#d3f9d8,#d0ebff,#e5dbff)}
+.ing:active,.sheets button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--panel-edge)}
+.hint{animation:hint 1s ease-in-out infinite}
+@keyframes hint{50%{box-shadow:0 0 0 6px var(--alt),0 4px 0 var(--panel-edge)}}
+
+/* 시작 화면 더하기 */
+.hero-scene{width:100%;max-width:460px;height:170px;border-radius:22px;background:var(--wall);display:flex;align-items:flex-end;justify-content:center;gap:6px;
+  padding:0 16px 10px;box-shadow:inset 0 -26px 0 var(--wood),inset 0 -32px 0 var(--wood-edge),0 4px 0 var(--panel-edge)}
+.hero-scene svg{display:block;width:auto}
+.hero-scene .baker{height:94%}.hero-scene .baker svg{height:100%;width:auto}
+.hero-scene>svg.t{height:88%}.hero-scene>svg.c{height:62%}
+.home-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:460px}
+.sq{min-height:96px;border:0;border-radius:18px;background:var(--panel);color:var(--panel-fg);box-shadow:0 4px 0 var(--panel-edge),0 8px 14px rgba(0,0,0,.08);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px}
+.sq:active{transform:translateY(4px);box-shadow:0 1px 0 var(--panel-edge)}
+.sq .t{font-family:var(--font-display);font-size:25px;line-height:1.1}
+.sq .s{font-size:16px;font-weight:700;color:var(--accent-deep)}
+
+/* 도감, 꾸미기 */
+.sub{overflow-y:auto;align-items:center;gap:16px;padding-block:14px 32px;-webkit-overflow-scrolling:touch}
+h1.title.small{font-size:clamp(40px,10vw,56px)}
+.coins{background:#fff3c4;color:#7a5a00;border-radius:99px;padding:6px 18px;font-size:20px;font-weight:700}
+.coins b{font-family:var(--font-display);font-weight:400;font-size:26px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px;width:100%;max-width:560px}
+.card{background:#fff;color:var(--panel-fg);border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  box-shadow:0 4px 0 var(--panel-edge)}
+.card .pic{height:104px;display:flex;align-items:flex-end;justify-content:center}
+.card .pic svg{height:100%;width:auto}
+.card .nm{font-family:var(--font-display);font-size:21px;line-height:1.2;word-break:keep-all}
+.card .sb{font-size:15px;font-weight:700;color:var(--fg-soft);word-break:keep-all}
+.card.unknown .pic svg{filter:brightness(0);opacity:.13}
+.card.secret{background:linear-gradient(135deg,#fff0f0,#fff8db,#e9fbef,#e7f3ff,#f1ebff)}
+.card .swatch{width:100%;height:84px;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+.card .buy{width:100%;min-height:52px;border:0;border-radius:14px;font-size:18px;font-weight:700;background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-deep)}
+.card .buy.own{background:var(--alt);box-shadow:0 4px 0 var(--alt-deep)}
+.card .buy.arm{background:#ffb703;color:#4a2c00;box-shadow:0 4px 0 #c98a00}
+.card .buy small{display:block;font-size:14px}
+.card .buy:disabled{background:#eee;color:#8a7a7e;box-shadow:none}
+.card.using{box-shadow:0 0 0 4px var(--alt),0 4px 0 var(--panel-edge)}
+h2.sec2{margin:8px 0 -4px;font-family:var(--font-display);font-weight:400;font-size:28px}
+.unlock-pic{display:flex;justify-content:center;gap:10px;height:120px}.unlock-pic svg{height:100%;width:auto}
+
+@media (min-height:900px) and (min-width:600px){
+  .ing{min-height:96px;font-size:19px}.ing svg{width:54px;height:54px}.sheets button{min-height:64px;font-size:21px}
+  .bubble .pic{height:120px}.bubble .pic.tall{height:150px}.guest{width:110px}.tools button{font-size:21px}
+}
+@media (max-height:640px){
+  .bubble .pic{height:58px}.guest{width:56px}.ing{min-height:58px}.ing svg{width:30px;height:30px}.sheets button{min-height:44px}
+  .msg{min-height:30px}#game{gap:5px}
+}
+@media (orientation:landscape) and (max-height:620px){
+  #game{max-width:none;display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+  .col{display:flex;flex-direction:column;gap:6px;min-height:0}
+  .col.l .scene{flex:1}
+}
+@media (prefers-reduced-motion:reduce){.guest,.guest.enter,.guest.happy,.hint,.bubble.shake,.plate .dish.pop svg,.float{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <a class="back" href="../index.html">‹ 게임 고르기</a>
+    <div class="hero-scene" id="hero" aria-hidden="true"></div>
+    <h1 class="title">디저트 카페</h1>
+    <p class="lead">손님이 주문한 대로<br>탕후루와 케이크를 만들어 드려요.</p>
+    <button class="continue" id="btnContinue"><span class="c-title" id="contTitle">1단계 시작하기</span><span class="c-sub" id="contSub"></span></button>
+    <div class="home-row">
+      <button class="sq" id="btnBook"><span class="t">디저트 도감</span><span class="s" id="bookSub"></span></button>
+      <button class="sq" id="btnShop"><span class="t">가게 꾸미기</span><span class="s" id="shopSub"></span></button>
+    </div>
+    <h2 class="sec">단계 고르기</h2>
+    <div class="levels" id="levels"></div>
+    <button class="toggle" id="optSound" aria-pressed="true"><span class="dot"></span><span>소리 켜짐</span></button>
+    <div class="how">
+      <h2>이렇게 해요</h2>
+      <ul>
+        <li>손님이 원하는 디저트가 <b>말풍선</b>에 그림과 글로 나와요.</li>
+        <li><b>탕후루</b>는 과일을 눌러 꼬치에 끼우고 <b>설탕 시럽</b>을 입혀요.</li>
+        <li><b>케이크</b>는 먼저 <b>케이크 빵</b>을 고르고, 위에 올릴 것을 눌러요.</li>
+        <li>다 만들면 <b>드리기</b>를 눌러요. 잘못 넣었으면 <b>하나 빼기</b>를 눌러요.</li>
+        <li>5단계부터는 손님이 기다리는 시간이 있어요. 3명이 그냥 가시면 다시 해요.</li>
+        <li>번 코인으로 <b>가게를 꾸미고</b>, 만든 디저트는 <b>도감</b>에 모여요.</li>
+        <li>주문을 여러 번 연속으로 맞히면 <b>숨은 레시피</b>가 열려요!</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="book" class="screen sub" hidden>
+    <button class="back" data-back>‹ 돌아가기</button>
+    <h1 class="title small">디저트 도감</h1>
+    <p class="lead" id="bookLead"></p>
+    <div class="cards" id="bookCards"></div>
+  </section>
+
+  <section id="shop" class="screen sub" hidden>
+    <button class="back" data-back>‹ 돌아가기</button>
+    <h1 class="title small">가게 꾸미기</h1>
+    <div class="coins">내 코인 <b id="shopCoins">0</b></div>
+    <div class="hero-scene" id="shopHero" aria-hidden="true"></div>
+    <h2 class="sec2">벽지</h2>
+    <div class="cards" id="themeCards"></div>
+    <h2 class="sec2">앞치마</h2>
+    <div class="cards" id="apronCards"></div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="col l">
+      <header class="bar">
+        <button class="btn" id="btnHome">그만하기</button>
+        <span class="stage-name" id="stageName">1단계</span>
+        <span class="lives" id="lives" aria-label="남은 기회"></span>
+      </header>
+      <div class="info" id="info"></div>
+      <div class="scene" id="scene">
+        <div class="guest" id="guest"></div>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <div class="patience" id="patience" hidden><i></i></div>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div class="col r">
+      <div class="counter">
+        <div class="plate"><div class="baker" id="baker"></div><div class="dish" id="dish"></div></div>
+        <div class="tools">
+          <button id="btnServe">드리기</button>
+          <button id="btnUndo">하나 빼기</button>
+          <button id="btnClear">처음부터</button>
+        </div>
+      </div>
+      <div class="sheets" id="sheets" hidden></div>
+      <div class="palette" id="palette"></div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="result" hidden>
+  <div class="result" role="dialog" aria-labelledby="resTitle">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <p class="best" id="resBest"></p>
+    <div class="actions">
+      <button class="primary" id="btnNext">다음 단계로</button>
+      <button class="secondary" id="btnRetry">다시 하기</button>
+      <button class="secondary" id="btnToHome">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="unlock" hidden>
+  <div class="result" role="dialog" aria-labelledby="unlockTitle">
+    <h2 id="unlockTitle">숨은 레시피 발견!</h2>
+    <div class="unlock-pic" id="unlockPic"></div>
+    <p>주문을 5번 연속으로 맞히셔서<br><b>무지개 시럽</b>이 생겼어요!<br>이제 무지개 디저트 주문도 들어와요.</p>
+    <div class="actions"><button class="primary" id="unlockOk">좋아요!</button></div>
+  </div>
+</div>
+
+<script src="../common/kit.js"></script>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+let uid=0;
+
+/* ---------- 재료와 메뉴 ---------- */
+const NAMES={straw:'딸기',tang:'귤',grape:'포도',kiwi:'키위',blue:'블루베리',cherry:'체리',choco:'초콜릿',cream:'생크림',candle:'초',
+  syrup:'설탕 시럽',rainbow:'무지개 시럽'};
+const SHEET={van:{name:'바닐라',body:'#f3d48e',mid:'#fff6e0',top:'#fffaf0'},cocoa:{name:'초코',body:'#8a5a3c',mid:'#f3e1cf',top:'#5a3220'},
+  berry:{name:'딸기',body:'#f6a5b8',mid:'#fff0f4',top:'#ffe0e8'}};
+const FRUITS=['straw','tang','grape','kiwi','blue'],TOPS=['cream','straw','cherry','choco','kiwi','blue','candle'],SHEETS=['van','cocoa','berry'];
+const R=(id,name,kind,base,items,lv,syrup,hidden)=>({id,name,kind,base,items,lv,syrup:syrup||(kind==='tang'?'syrup':null),hidden:!!hidden});
+const RECIPES=[
+  R('t1','딸기 탕후루','tang',null,['straw','straw','straw'],0),
+  R('t2','귤 탕후루','tang',null,['tang','tang','tang'],0),
+  R('c1','생크림 케이크','cake','van',['cream','cream','cream'],0),
+  R('c2','딸기 케이크','cake','van',['straw','straw','straw'],1),
+  R('t3','포도 탕후루','tang',null,['grape','grape','grape','grape'],2),
+  R('c3','초코 케이크','cake','cocoa',['choco','choco'],2),
+  R('t4','딸기귤 탕후루','tang',null,['straw','tang','straw'],3),
+  R('c4','체리 케이크','cake','van',['cherry','cream','cherry'],4),
+  R('t5','키위 탕후루','tang',null,['kiwi','kiwi','kiwi'],5),
+  R('c5','딸기 초코 케이크','cake','cocoa',['straw','cream','straw'],6),
+  R('t6','블루베리 탕후루','tang',null,['blue','blue','blue','blue','blue'],7),
+  R('c6','생일 케이크','cake','berry',['cream','candle','cream'],8),
+  R('t7','과일 모둠 탕후루','tang',null,['straw','tang','grape','kiwi'],9),
+  R('c7','과일 케이크','cake','van',['straw','kiwi','blue'],10),
+  R('t8','포도키위 탕후루','tang',null,['grape','kiwi','grape','kiwi'],11),
+  R('c8','딸기 생크림 케이크','cake','berry',['straw','cream','cherry','cream'],12),
+  R('t9','알록달록 탕후루','tang',null,['straw','tang','kiwi','blue','grape'],13),
+  R('c9','초코 체리 케이크','cake','cocoa',['cherry','choco','cream','choco','cherry'],14),
+  R('h1','무지개 탕후루','tang',null,['straw','tang','kiwi','blue','grape'],99,'rainbow',true),
+  R('h2','무지개 케이크','cake','van',['cream','cream','cream'],99,'rainbow',true)
+];
+const byId=id=>RECIPES.find(r=>r.id===id);
+const NORMAL=RECIPES.filter(r=>!r.hidden).length;
+const MAXN=5,COMBO_UNLOCK=5;
+
+// 단계: 메뉴가 하나씩 늘고(15단계까지), 손님 수↑, 5단계부터 기다리는 시간이 있고 점점 짧아진다
+const STAGES=Array.from({length:20},(_,s)=>({
+  s,customers:3+Math.floor(s/3),
+  patience:s<4?null:Math.round(Math.max(22,50-(s-4)*1.8)),
+  fresh:RECIPES.filter(r=>!r.hidden&&r.lv===s).map(r=>r.name)
+}));
+
+/* ---------- 꾸미기 ---------- */
+const THEMES=[
+  {id:'basic',name:'크림 벽',price:0,bg:'radial-gradient(circle at 11px 11px,rgba(200,140,100,.16) 2.5px,transparent 3.5px) 0 0/22px 22px,#fff4e6'},
+  {id:'pink',name:'분홍 줄무늬',price:80,bg:'repeating-linear-gradient(90deg,#ffd6e0 0 22px,#ffecf1 22px 44px)'},
+  {id:'mint',name:'민트 체크',price:150,bg:'repeating-linear-gradient(0deg,rgba(63,179,162,.18) 0 18px,transparent 18px 36px),repeating-linear-gradient(90deg,rgba(63,179,162,.18) 0 18px,transparent 18px 36px),#effaf6'},
+  {id:'lemon',name:'레몬 물방울',price:250,bg:'radial-gradient(circle,#ffe27a 6px,transparent 7px) 0 0/34px 34px,radial-gradient(circle,#ffe27a 6px,transparent 7px) 17px 17px/34px 34px,#fffbe6'},
+  {id:'sky',name:'하늘 구름',price:400,bg:'radial-gradient(40px 15px at 20% 26%,#fff 96%,transparent),radial-gradient(52px 18px at 74% 46%,#fff 96%,transparent),radial-gradient(34px 12px at 40% 74%,#fff 96%,transparent),linear-gradient(#b9e3ff,#e8f6ff)'},
+  {id:'night',name:'별빛 카페',price:600,bg:'radial-gradient(circle at 12% 22%,#fff 1.5px,transparent 2.5px),radial-gradient(circle at 68% 16%,#ffe9a8 2.5px,transparent 3.5px),radial-gradient(circle at 88% 64%,#fff 1.5px,transparent 2.5px),radial-gradient(circle at 34% 70%,#ffe9a8 2px,transparent 3px),radial-gradient(circle at 52% 40%,#fff 1px,transparent 2px),linear-gradient(#2c2a5a,#4c4182)'}
+];
+const APRONS=[
+  {id:'white',name:'하얀 앞치마',price:0,color:'#ffffff'},
+  {id:'pink',name:'분홍 앞치마',price:60,color:'#ff8fab'},
+  {id:'sky',name:'하늘 앞치마',price:120,color:'#7cc4f2'},
+  {id:'mint',name:'민트 앞치마',price:180,color:'#6fd3b8'},
+  {id:'yellow',name:'노랑 앞치마',price:250,color:'#ffd35c'},
+  {id:'choco',name:'초코 앞치마',price:320,color:'#8a5a3c'},
+  {id:'rainbow',name:'무지개 앞치마',price:500,color:null,needRainbow:true}
+];
+
+/* ---------- 그림 ---------- */
+const RB=['#ff5a5f','#ffa94d','#ffe066','#69db7c','#4dabf7','#b197fc'];
+const rbGrad=(id,vertical)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="${vertical?0:1}" y2="${vertical?1:0}">${RB.map((c,i)=>`<stop offset="${i/(RB.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;
+const FH={straw:26,tang:26,grape:20,kiwi:24,blue:16};
+function fruit(k,x,y,s=1){
+  let g='';
+  switch(k){
+    case 'straw':g=`<path d="M0 13C-14 4-14-8-8-11C-4-13 0-11 0-9C0-11 4-13 8-11C14-8 14 4 0 13Z" fill="#e8434f"/>`+
+      [[-5,-3],[4,-4],[0,2],[-4,5],[5,3],[0,-5]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="1" ry="1.5" fill="#ffe58a"/>`).join('')+
+      `<path d="M-8-10L-2-9L0-14L2-9L8-10L3-6L0-8L-3-6Z" fill="#3f9a3a"/>`;break;
+    case 'tang':g=`<circle r="13" fill="#f7962a" stroke="#e07b12" stroke-width="1.5"/><path d="M0-12V12M-10.5-6L10.5 6M-10.5 6L10.5-6" stroke="#ffc16e" stroke-width="1.3"/>`;break;
+    case 'grape':g=`<circle r="10" fill="#7b4bb3"/><circle cx="-3" cy="-3" r="3" fill="#a77fd6"/>`;break;
+    case 'kiwi':g=`<circle r="11.5" fill="#7cbf3c" stroke="#7a5230" stroke-width="2"/><circle r="4.5" fill="#eaf6cf"/>`+
+      Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<circle cx="${(Math.cos(a)*7.2).toFixed(1)}" cy="${(Math.sin(a)*7.2).toFixed(1)}" r="1.1" fill="#222"/>`}).join('');break;
+    case 'blue':g=`<circle r="8" fill="#3c4fa8"/><path d="M-3-7L0-4L3-7" stroke="#22306e" stroke-width="1.5" fill="none"/><circle cx="-2.5" cy="-1" r="2" fill="#6b80d6"/>`;break;
+  }
+  return `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`;
+}
+const star=(x,y,r,c)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="${c}"/>`;
+function tangSVG(d){
+  const id='rb'+(++uid),S=1.05,rb=d.syrup==='rainbow';
+  let y=142,fr='',coat='';
+  d.items.forEach(k=>{
+    const h=FH[k]*S,cy=y-h/2;
+    fr+=fruit(k,50,cy,S);
+    if(d.syrup)coat+=`<circle cx="50" cy="${cy}" r="${h/2+2}" fill="${rb?'rgba(255,255,255,.14)':'rgba(255,226,160,.3)'}" stroke="${rb?`url(#${id})`:'rgba(255,255,255,.9)'}" stroke-width="${rb?3:1.6}"/>`+
+      `<ellipse cx="${50-h*.18}" cy="${cy-h*.2}" rx="${h*.09}" ry="${h*.17}" fill="#fff" opacity=".75"/>`;
+    y-=h-2;
+  });
+  const top=d.items.length?y-2:46;
+  const sp=rb?star(18,40,7,'#ffd43b')+star(82,70,6,'#b197fc')+star(20,110,5,'#69db7c')+star(84,24,5,'#ff8fab'):'';
+  return `<svg viewBox="0 0 100 160" aria-hidden="true">${rb?rbGrad(id,true):''}<path d="M50 157V${top}" stroke="#c99a5b" stroke-width="4" stroke-linecap="round"/>${fr}${coat}${sp}</svg>`;
+}
+function topping(k,x,y){
+  switch(k){
+    case 'cream':return `<g fill="#fff" stroke="#eadfce" stroke-width="1.5"><ellipse cx="${x}" cy="${y-4}" rx="10" ry="5"/><ellipse cx="${x}" cy="${y-10}" rx="7" ry="4.5"/><path d="M${x-3.5} ${y-13}Q${x} ${y-22} ${x+3.5} ${y-13}Z"/></g>`;
+    case 'straw':return fruit('straw',x,y-11,.85);
+    case 'cherry':return `<path d="M${x} ${y-12}Q${x+2} ${y-24} ${x+9} ${y-26}" stroke="#3f7a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="${x}" cy="${y-7}" r="7" fill="#d01f3c"/><circle cx="${x-2.5}" cy="${y-9.5}" r="2" fill="#ff8597"/>`;
+    case 'choco':return `<g transform="translate(${x} ${y}) rotate(12)"><rect x="-4.5" y="-25" width="9" height="25" rx="2.5" fill="#4a2a1a"/><rect x="-4.5" y="-25" width="9" height="7" rx="2.5" fill="#8a5636"/></g>`;
+    case 'kiwi':return fruit('kiwi',x,y-10,.82);
+    case 'blue':return fruit('blue',x-5,y-5,.62)+fruit('blue',x+5,y-5,.62)+fruit('blue',x,y-13,.62);
+    case 'candle':return `<rect x="${x-3}" y="${y-24}" width="6" height="24" rx="2" fill="#8ec5ff"/><path d="M${x-3} ${y-18}l6-3M${x-3} ${y-10}l6-3" stroke="#fff" stroke-width="2"/><path d="M${x} ${y-37}Q${x+5} ${y-30} ${x} ${y-26}Q${x-5} ${y-30} ${x} ${y-37}Z" fill="#ffb703"/><path d="M${x} ${y-33}Q${x+2} ${y-29} ${x} ${y-27.5}Q${x-2} ${y-29} ${x} ${y-33}Z" fill="#fff3bf"/>`;
+  }
+  return '';
+}
+function cakeSVG(d){
+  let s=`<ellipse cx="80" cy="118" rx="72" ry="9" fill="#fff" stroke="#e3d6cb" stroke-width="2"/>`;
+  if(d.base){
+    const S=SHEET[d.base];
+    s+=`<rect x="24" y="60" width="112" height="55" rx="10" fill="${S.body}"/><rect x="24" y="85" width="112" height="7" fill="${S.mid}"/>`+
+      `<path d="M24 72V64Q24 56 32 56H128Q136 56 136 64V72Q131 79 125 72Q118 81 110 72Q102 78 94 72Q86 81 78 72Q70 78 62 72Q54 81 46 72Q38 78 31 72Q27 76 24 72Z" fill="${S.top}"/>`;
+    if(d.syrup==='rainbow')s+=RB.map((c,i)=>`<path d="M26 ${77+i*5}Q53 ${83+i*5} 80 ${77+i*5}T134 ${77+i*5}" stroke="${c}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')+
+      star(14,36,7,'#ffd43b')+star(148,48,6,'#b197fc')+star(146,100,5,'#69db7c')+star(12,96,5,'#ff8fab');
+    const n=d.items.length,gap=n?Math.min(26,100/n):0;
+    d.items.forEach((k,i)=>{s+=topping(k,80+(i-(n-1)/2)*gap,58)});
+  }
+  return `<svg viewBox="0 0 160 130" aria-hidden="true">${s}</svg>`;
+}
+const dessertSVG=d=>d.kind==='tang'?tangSVG(d):cakeSVG(d);
+function iconSVG(kind,k){
+  let g;
+  if(k==='syrup'||k==='rainbow'){
+    const id='ri'+(++uid);
+    g=(k==='rainbow'?rbGrad(id,true):'')+`<path d="M20 4C28 15 32 21 32 27A12 12 0 0 1 8 27C8 21 12 15 20 4Z" fill="${k==='rainbow'?`url(#${id})`:'#f5b942'}" stroke="rgba(0,0,0,.12)"/><ellipse cx="15" cy="26" rx="3" ry="5" fill="#fff" opacity=".65"/>`;
+  }else if(kind==='tang')g=fruit(k,20,21,{straw:1.25,tang:1.25,grape:1.6,kiwi:1.4,blue:1.9}[k]);
+  else{const z={candle:1,choco:1.25}[k]||1.5,y=k==='candle'?39:36;g=`<g transform="translate(20 ${y}) scale(${z}) translate(-20 -${y})">${topping(k,20,y)}</g>`}
+  return `<svg viewBox="0 0 40 40" aria-hidden="true">${g}</svg>`;
+}
+function bakerSVG(apron){
+  const A=APRONS.find(a=>a.id===apron)||APRONS[0],id='ap'+(++uid),fill=A.color||`url(#${id})`;
+  return `<svg viewBox="0 0 80 100" aria-hidden="true">${A.color?'':rbGrad(id,true)}
+    <path d="M12 100Q12 66 40 66Q68 66 68 100Z" fill="#fff" stroke="#e5d9cf" stroke-width="2"/>
+    <path d="M25 100V75Q40 70 55 75V100Z" fill="${fill}" stroke="rgba(0,0,0,.15)" stroke-width="1.5"/>
+    <path d="M28 76L33 66M52 76L47 66" stroke="${A.color==='#ffffff'?'#e5d9cf':fill}" stroke-width="3"/>
+    <rect x="33" y="84" width="14" height="9" rx="3" fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.08)"/>
+    <circle cx="40" cy="47" r="20" fill="#ffd9bd"/>
+    <path d="M20 35Q14 20 26 18Q28 5 40 9Q52 5 54 18Q66 20 60 35Z" fill="#fff" stroke="#e5d9cf" stroke-width="2"/>
+    <rect x="21" y="30" width="38" height="8" rx="3" fill="#fff" stroke="#e5d9cf" stroke-width="2"/>
+    <circle cx="33" cy="48" r="2.6" fill="#3a2418"/><circle cx="47" cy="48" r="2.6" fill="#3a2418"/>
+    <ellipse cx="27" cy="55" rx="4" ry="2.4" fill="#ff9aa8" opacity=".7"/><ellipse cx="53" cy="55" rx="4" ry="2.4" fill="#ff9aa8" opacity=".7"/>
+    <path d="M35 56Q40 61 45 56" fill="none" stroke="#3a2418" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+}
+function guestSVG(k,mood){
+  const eyes=mood==='sad'?`<path d="M26 47q4-3 8 0M46 47q4-3 8 0" stroke="#2a1e1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    :mood==='happy'?`<path d="M26 48q4-5 8 0M46 48q4-5 8 0" stroke="#2a1e1a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    :`<circle cx="30" cy="47" r="3.3" fill="#2a1e1a"/><circle cx="50" cy="47" r="3.3" fill="#2a1e1a"/><circle cx="31" cy="46" r="1" fill="#fff"/><circle cx="51" cy="46" r="1" fill="#fff"/>`;
+  const mouth=mood==='sad'?`<path d="M36 61q4-4 8 0" stroke="#2a1e1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:`<path d="M36 58q4 4 8 0" stroke="#2a1e1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  const blush=`<ellipse cx="22" cy="55" rx="5" ry="3" fill="#ff9aa8" opacity=".65"/><ellipse cx="58" cy="55" rx="5" ry="3" fill="#ff9aa8" opacity=".65"/>`;
+  let back='',head='',over='';
+  switch(k%8){
+    case 0:back=`<circle cx="18" cy="24" r="11" fill="#b07a4a"/><circle cx="62" cy="24" r="11" fill="#b07a4a"/><circle cx="18" cy="24" r="6" fill="#e8b98a"/><circle cx="62" cy="24" r="6" fill="#e8b98a"/>`;
+      head=`<circle cx="40" cy="47" r="28" fill="#b07a4a"/>`;over=`<ellipse cx="40" cy="57" rx="12" ry="9" fill="#e8c79e"/><ellipse cx="40" cy="53" rx="4" ry="3" fill="#3a2418"/>`;break;
+    case 1:back=`<ellipse cx="28" cy="16" rx="7" ry="18" fill="#fff" stroke="#e6dcd6" stroke-width="2"/><ellipse cx="52" cy="16" rx="7" ry="18" fill="#fff" stroke="#e6dcd6" stroke-width="2"/><ellipse cx="28" cy="17" rx="3.5" ry="12" fill="#ffc2cf"/><ellipse cx="52" cy="17" rx="3.5" ry="12" fill="#ffc2cf"/>`;
+      head=`<circle cx="40" cy="49" r="26" fill="#fff" stroke="#e6dcd6" stroke-width="2"/>`;over=`<ellipse cx="40" cy="54" rx="3" ry="2.2" fill="#ff8fab"/>`;break;
+    case 2:back=`<path d="M15 36L19 9L38 24ZM65 36L61 9L42 24Z" fill="#f2a65a"/><path d="M20 30L21 16L31 24ZM60 30L59 16L49 24Z" fill="#ffd2b0"/>`;
+      head=`<circle cx="40" cy="48" r="27" fill="#f2a65a"/>`;over=`<path d="M34 24l2 7M40 22v8M46 24l-2 7" stroke="#d9823a" stroke-width="2.5" stroke-linecap="round"/><path d="M37 53h6l-3 3z" fill="#ff8fab"/><path d="M12 52h12M12 58l12-2M68 52H56M68 58l-12-2" stroke="#8a5a3c" stroke-width="1.4"/>`;break;
+    case 3:head=`<circle cx="40" cy="47" r="27" fill="#f3d9b1"/>`;over=`<ellipse cx="13" cy="44" rx="8" ry="16" fill="#a8723f" transform="rotate(15 13 44)"/><ellipse cx="67" cy="44" rx="8" ry="16" fill="#a8723f" transform="rotate(-15 67 44)"/><ellipse cx="50" cy="38" rx="7" ry="6" fill="#e2bd8a"/><ellipse cx="40" cy="55" rx="5" ry="3.5" fill="#2a1e1a"/>`;break;
+    case 4:head=`<circle cx="40" cy="46" r="28" fill="#2e3440"/><circle cx="31" cy="51" r="13" fill="#fff"/><circle cx="49" cy="51" r="13" fill="#fff"/>`;over=`<path d="M35 55h10l-5 6z" fill="#ffa94d"/>`;break;
+    case 5:back=`<circle cx="18" cy="24" r="10" fill="#2e3440"/><circle cx="62" cy="24" r="10" fill="#2e3440"/>`;
+      head=`<circle cx="40" cy="47" r="27" fill="#fff" stroke="#e6dcd6" stroke-width="2"/><ellipse cx="29" cy="47" rx="7" ry="9" fill="#2e3440" transform="rotate(-20 29 47)"/><ellipse cx="51" cy="47" rx="7" ry="9" fill="#2e3440" transform="rotate(20 51 47)"/>`;
+      over=`<ellipse cx="40" cy="55" rx="4" ry="3" fill="#2e3440"/>`;break;
+    case 6:back=`<path d="M14 30L18 12L32 22ZM66 30L62 12L48 22Z" fill="#f7a1b5"/>`;head=`<circle cx="40" cy="48" r="27" fill="#ffc4cf"/>`;
+      over=`<ellipse cx="40" cy="57" rx="10" ry="7" fill="#f7a1b5"/><ellipse cx="36.5" cy="57" rx="2" ry="3" fill="#c46a82"/><ellipse cx="43.5" cy="57" rx="2" ry="3" fill="#c46a82"/>`;break;
+    default:head=`<path d="M38 22Q36 12 44 14Q40 17 42 22" fill="#ffd43b"/><circle cx="40" cy="48" r="26" fill="#ffe066"/>`;over=`<path d="M35 55l5-4 5 4-5 4z" fill="#ffa94d"/>`;
+  }
+  const m=k%8===4||k%8===5?'':blush;
+  const mo=k%8===0||k%8===3||k%8===6?mouth.replace(/58/g,'64').replace(/61/g,'66'):mouth;
+  return `<svg viewBox="0 0 80 80" aria-hidden="true">${back}${head}${m}${eyes}${over}${mo}</svg>`;
+}
+
+/* ---------- 저장 ---------- */
+const st=Kit.store('cafe');
+const wallet=()=>st.get('coins',0);
+const unlocked=()=>!!st.get('rainbow',false);
+const owned=()=>st.get('owned',{theme:['basic'],apron:['white']});
+const using=()=>st.get('use',{theme:'basic',apron:'white'});
+function applyDeco(){
+  const u=using(),t=THEMES.find(x=>x.id===u.theme)||THEMES[0];
+  document.documentElement.style.setProperty('--wall',t.bg);
+  const scene=`<div class="baker">${bakerSVG(u.apron)}</div>`+tangSVG({kind:'tang',items:['straw','tang','straw','grape'],syrup:'syrup'}).replace('<svg','<svg class="t"')+cakeSVG({kind:'cake',base:'van',items:['straw','cream','straw']}).replace('<svg','<svg class="c"');
+  $('hero').innerHTML=scene;$('shopHero').innerHTML=scene;$('baker').innerHTML=bakerSVG(u.apron);
+}
+
+/* ---------- 게임 ---------- */
+let cfg=null,orders=[],idx=0,log=[],earned=0,combo=0,hearts=3,served=0,missed=0,running=false,busy=false,paused=false,
+  waited=0,lastAct=0,hinted=false,raf=0,last=0,token=0,pal=null,kindShown=null,lastGuest=-1;
+
+const kit=Kit.create({
+  prefix:'cafe',stages:STAGES,
+  describe:c=>`손님 ${c.customers}명${c.fresh.length?' · 새 메뉴 '+c.fresh.join(', '):''}${c.patience?' · 기다리는 시간 있음':''}`,
+  tileSub:c=>`손님 ${c.customers}`,
+  recordShort:v=>`${v}코인`,recordLong:v=>`${v}코인`,
+  better:(a,b)=>a>b,
+  start:(i,c)=>startGame(c),
+  stop:()=>{token++;running=false;cancelAnimationFrame(raf);$('unlock').hidden=true;refreshHome()}
+});
+
+function pick(pool,s){
+  const w=pool.map(r=>r.lv>=s-3?2:1),sum=w.reduce((a,b)=>a+b,0);
+  let x=Math.random()*sum;for(let i=0;i<pool.length;i++){x-=w[i];if(x<0)return pool[i]}
+  return pool[pool.length-1];
+}
+function makeOrders(c){
+  const pool=RECIPES.filter(r=>!r.hidden&&r.lv<=c.s),list=[];
+  for(let k=0;k<c.customers;k++){
+    let r,t=0;do{r=pick(pool,c.s)}while(t++<12&&list.length&&r===list[list.length-1]);
+    list.push(r);
+  }
+  const fresh=pool.filter(r=>r.lv===c.s),slots=Kit.shuffle(list.map((_,i)=>i));
+  fresh.forEach(r=>{if(list.includes(r))return;const i=slots.find(j=>!fresh.includes(list[j])||list.filter(x=>x===list[j]).length>1);if(i!=null)list[i]=r});
+  if(unlocked()&&c.s>=1){let n=0;for(let k=1;k<list.length&&n<2;k++)if(Math.random()<.15){list[k]=byId(Math.random()<.5?'h1':'h2');n++}}
+  return list;
+}
+function makePalette(list){
+  const pool=RECIPES.filter(r=>!r.hidden&&r.lv<=cfg.s).concat(list);
+  const has=(kind,f)=>pool.some(r=>r.kind===kind&&f(r));
+  return {
+    tang:FRUITS.filter(k=>has('tang',r=>r.items.includes(k))).concat('syrup'),
+    sheets:SHEETS.filter(k=>has('cake',r=>r.base===k)),
+    cake:TOPS.filter(k=>has('cake',r=>r.items.includes(k)))
+  };
+}
+function built(){
+  const o=orders[idx],b={kind:o.kind,base:null,items:[],syrup:null};
+  log.forEach(k=>{if(k.startsWith('base:'))b.base=k.slice(5);else if(k==='syrup'||k==='rainbow')b.syrup=k;else b.items.push(k)});
+  return b;
+}
+const count=a=>a.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{});
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)};
+function check(o,b){ // 첫 번째로 다른 점: {msg, key}  key = 눌러야 할 버튼
+  if(o.kind==='cake'&&b.base!==o.base)return {msg:b.base?`케이크 빵이 달라요. ${SHEET[o.base].name} 빵이에요`:'먼저 케이크 빵을 골라 주세요',key:'base:'+o.base};
+  const need=count(o.items),have=count(b.items);
+  for(const k in have)if(have[k]>(need[k]||0)){
+    const key=log[log.length-1]===k?'undo':'clear';
+    return {msg:need[k]?`${josa(NAMES[k],'이','가')} ${have[k]-need[k]}개 많아요`:`${josa(NAMES[k],'은','는')} 주문에 없어요`,key};
+  }
+  if(b.syrup&&b.syrup!==o.syrup)return {msg:o.syrup?`${josa(NAMES[b.syrup],'이','가')} 아니라 ${NAMES[o.syrup]}이에요`:`${josa(NAMES[b.syrup],'은','는')} 주문에 없어요`,key:log[log.length-1]===b.syrup?'undo':'clear'};
+  for(const k of o.items)if((have[k]||0)<need[k])return {msg:`${josa(NAMES[k],'이','가')} ${need[k]-(have[k]||0)}개 더 필요해요`,key:k};
+  if(o.syrup&&!b.syrup)return {msg:o.syrup==='rainbow'?'무지개 시럽을 뿌려 주세요':'설탕 시럽을 입혀 주세요',key:o.syrup};
+  return null;
+}
+function orderText(o){
+  const c=count(o.items),seen=[];
+  const parts=o.items.filter(k=>!seen.includes(k)&&seen.push(k)).map(k=>c[k]>1?`${NAMES[k]} ${c[k]}개`:NAMES[k]);
+  const head=o.kind==='cake'?[`${SHEET[o.base].name} 빵`]:[];
+  return head.concat(parts).join(', ')+(o.syrup?` + ${NAMES[o.syrup]}`:'');
+}
+
+function startGame(c){
+  cfg=c;token++;orders=makeOrders(c);pal=makePalette(orders);
+  idx=0;earned=0;combo=0;hearts=3;served=0;missed=0;kindShown=null;busy=false;paused=false;
+  $('patience').hidden=!c.patience;$('lives').hidden=!c.patience;
+  applyDeco();renderLives();showCustomer(true);
+  running=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function renderLives(){$('lives').innerHTML=[0,1,2].map(k=>`<span class="${k<hearts?'':'off'}">♥</span>`).join('')}
+function renderInfo(){
+  $('info').innerHTML=`<span>손님 <b>${Math.min(idx+1,orders.length)}</b>/${orders.length}</span><span>코인 <b>${earned}</b></span><span>콤보 <b>${combo}</b></span>`;
+}
+function showCustomer(first){
+  const o=orders[idx];
+  log=[];waited=0;hinted=false;busy=false;lastAct=performance.now();
+  let g;do{g=Math.floor(Math.random()*8)}while(g===lastGuest);lastGuest=g;
+  const el=$('guest');el.className='guest';el.innerHTML=guestSVG(g);void el.offsetWidth;el.classList.add('enter');
+  el.dataset.k=g;
+  const rb=o.syrup==='rainbow';
+  $('bubble').innerHTML=`<span class="pic${o.kind==='tang'?' tall':''}">${dessertSVG(o)}</span><span class="otext"><span class="oname${rb?' rb':''}">${o.name}</span>${orderText(o)}</span>`;
+  $('patience').firstElementChild.style.width='100%';
+  if(kindShown!==o.kind)renderPalette(o.kind);
+  renderDish();renderInfo();
+  kit.say(o.kind==='tang'?'과일을 꼬치에 끼우고 시럽을 입혀요':'케이크 빵을 고르고 위에 올려요');
+  if(!first){kit.tone(1046,.12,0,.08);kit.tone(1318,.18,.1,.08)}
+}
+function renderPalette(kind){
+  kindShown=kind;
+  const keys=kind==='tang'?pal.tang.slice():pal.cake.slice();
+  if(unlocked())keys.push('rainbow');
+  const sh=$('sheets');
+  sh.hidden=kind!=='cake';
+  if(kind==='cake'){
+    sh.style.gridTemplateColumns=`repeat(${pal.sheets.length},1fr)`;
+    sh.innerHTML=pal.sheets.map(k=>`<button data-k="base:${k}" aria-pressed="false"><i style="background:${SHEET[k].body}"></i>${SHEET[k].name} 빵</button>`).join('');
+  }
+  const p=$('palette');
+  p.style.gridTemplateColumns=`repeat(${Math.max(3,Math.min(4,keys.length))},1fr)`;
+  p.innerHTML=keys.map(k=>`<button class="ing${k==='syrup'?' syrup':k==='rainbow'?' rainbow':''}" data-k="${k}">${iconSVG(kind,k)}<span>${NAMES[k]}</span></button>`).join('');
+}
+function renderDish(pop){
+  const b=built(),d=$('dish');
+  d.innerHTML=dessertSVG(b);
+  if(pop){d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
+  $('sheets').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='base:'+b.base));
+}
+function clearHint(){document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'))}
+function hintKey(key){
+  clearHint();
+  const el=key==='undo'?$('btnUndo'):key==='clear'?$('btnClear'):key==='serve'?$('btnServe'):document.querySelector(`[data-k="${key}"]`);
+  el&&el.classList.add('hint');
+}
+function afterChange(){
+  const o=orders[idx],b=built(),p=check(o,b);
+  renderDish(true);
+  if(!p){kit.say('다 만들었어요! 드리기를 눌러 주세요','good');hintKey('serve')}
+  else if(p.key==='undo'||p.key==='clear'){kit.say(p.msg,'bad');hintKey(p.key)}
+  else kit.say(o.kind==='tang'?(b.items.length?`꼬치에 ${b.items.length}개 끼웠어요`:'과일을 꼬치에 끼워요'):(b.items.length?`위에 ${b.items.length}개 올렸어요`:'위에 올릴 것을 눌러요'));
+}
+function add(k){
+  if(!running||busy||paused)return;
+  kit.audio();lastAct=performance.now();hinted=false;clearHint();
+  const o=orders[idx],b=built();
+  if(o.kind==='cake'&&!b.base&&!k.startsWith('base:')){kit.say('먼저 위의 케이크 빵을 골라 주세요','bad');kit.tone(300,.1,0,.08,'triangle');hintKey('base:'+o.base);return}
+  if(k==='syrup'||k==='rainbow'){
+    if(o.kind==='tang'&&!b.items.length){kit.say('먼저 과일을 꼬치에 끼워 주세요','bad');return}
+    kit.noise(.3,.08);kit.tone(k==='rainbow'?1318:784,.25,.05,.1);
+  }else if(!k.startsWith('base:')){
+    if(b.items.length>=MAXN){kit.say(o.kind==='tang'?'꼬치가 꽉 찼어요. 하나 빼기를 눌러요':'케이크 위가 꽉 찼어요. 하나 빼기를 눌러요','bad');hintKey('undo');return}
+    kit.tone(520+b.items.length*90,.12,0,.12);
+  }else kit.tone(440,.12,0,.12);
+  log.push(k);kit.buzz(15);afterChange();
+}
+function undo(){if(!running||busy||paused||!log.length)return;log.pop();lastAct=performance.now();clearHint();kit.tone(330,.1,0,.08);afterChange()}
+function clearAll(){if(!running||busy||paused||!log.length)return;log=[];lastAct=performance.now();clearHint();kit.noise(.15,.08);afterChange()}
+
+function serve(){
+  if(!running||busy||paused)return;
+  const o=orders[idx],b=built(),p=check(o,b);
+  lastAct=performance.now();
+  if(!log.length){kit.say('아직 아무것도 안 만들었어요','bad');return}
+  if(p){
+    combo=0;renderInfo();kit.say(p.msg,'bad');hintKey(p.key);kit.tone(262,.22,0,.1,'triangle');kit.buzz(80);
+    const bu=$('bubble');bu.classList.remove('shake');void bu.offsetWidth;bu.classList.add('shake');return;
+  }
+  busy=true;clearHint();combo++;served++;
+  const gain=(10+2*(b.items.length+(b.base?1:0)+(b.syrup?1:0))+(combo>=3?5:0))*(o.hidden?3:1);
+  earned+=gain;st.set('coins',wallet()+gain);
+  const book=st.get('book',{});book[o.id]=(book[o.id]||0)+1;st.set('book',book);
+  const g=$('guest');g.innerHTML=guestSVG(+g.dataset.k,'happy');g.classList.remove('enter');g.classList.add('happy');
+  $('bubble').innerHTML=`<span class="otext"><span class="oname">고마워요! 맛있겠다~</span>${combo>=3?`콤보 ${combo}! 보너스 코인까지`:(o.hidden?'무지개 디저트라 코인 3배!':'코인을 받았어요')}</span>`;
+  const f=document.createElement('span');f.className='float';f.textContent='+'+gain;$('scene').appendChild(f);setTimeout(()=>f.remove(),1300);
+  [784,988,1175].forEach((fq,i)=>kit.tone(fq,.18,i*.08,.12));kit.buzz(40);
+  kit.say(combo>=3?`콤보 ${combo}번째!`:'잘 만드셨어요!','good');renderInfo();
+  const my=token;
+  if(combo>=COMBO_UNLOCK&&!unlocked()){st.set('rainbow',true);setTimeout(()=>{if(my===token)showUnlock()},1000)}
+  else setTimeout(()=>{if(my===token)nextGuest()},1400);
+}
+function showUnlock(){
+  paused=true;
+  $('unlockPic').innerHTML=dessertSVG(byId('h1'))+dessertSVG(byId('h2'));
+  [523,659,784,1047,1319,1568].forEach((f,i)=>kit.tone(f,.3,i*.09,.12));
+  $('unlock').hidden=false;$('unlockOk').focus({preventScroll:true});
+}
+$('unlockOk').addEventListener('click',()=>{
+  $('unlock').hidden=true;paused=false;last=performance.now();
+  kindShown=null;nextGuest();
+});
+function nextGuest(){
+  const g=$('guest');g.classList.add('leave');
+  const my=token;
+  setTimeout(()=>{
+    if(my!==token)return;
+    idx++;
+    if(idx>=orders.length){
+      running=false;
+      kit.finish({win:true,record:earned,delay:200,text:`손님 <b>${served}명</b>께 디저트를 드렸어요.${missed?`<br>(그냥 가신 손님 ${missed}명)`:''}<br>코인 <b>+${earned}</b> · 모은 코인 ${wallet()}`});
+      return;
+    }
+    showCustomer();
+  },350);
+}
+function timeout(){
+  busy=true;hearts--;combo=0;missed++;clearHint();renderLives();renderInfo();
+  const g=$('guest');g.innerHTML=guestSVG(+g.dataset.k,'sad');
+  $('bubble').innerHTML=`<span class="otext"><span class="oname">너무 오래 기다렸어요…</span>다음에 또 올게요</span>`;
+  kit.tone(330,.3,0,.1,'triangle');kit.tone(262,.4,.2,.1,'triangle');kit.buzz(120);
+  const my=token;
+  if(hearts<=0){
+    kit.say('손님 세 분이 그냥 가셨어요','bad');running=false;
+    setTimeout(()=>{if(my===token)kit.finish({win:false,text:`손님 세 분이 기다리다 가셨어요.<br>${served}명께 드렸고, 코인 <b>+${earned}</b>은 그대로 모였어요.`})},900);
+  }else{kit.say(`기회가 ${hearts}번 남았어요. 조금 더 서둘러요`,'bad');setTimeout(()=>{if(my===token)nextGuest()},1500)}
+}
+function loop(t){
+  const dt=Math.min(.1,(t-last)/1000);last=t;
+  if(running&&!busy&&!paused){
+    if(cfg.patience){
+      waited+=dt;const left=Math.max(0,1-waited/cfg.patience),bar=$('patience').firstElementChild;
+      bar.style.width=left*100+'%';bar.style.background=left>.5?'var(--ok)':left>.25?'#f0a500':'#e5484d';
+      if(waited>=cfg.patience)timeout();
+    }
+    if(running&&!busy&&!hinted&&t-lastAct>(cfg.s<3?6000:10000)){
+      hinted=true;const p=check(orders[idx],built());
+      if(p){hintKey(p.key);kit.say('도움: '+p.msg)}else hintKey('serve');
+    }
+  }
+  raf=requestAnimationFrame(loop);
+}
+
+$('palette').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)add(b.dataset.k)});
+$('sheets').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)add(b.dataset.k)});
+$('btnServe').addEventListener('click',serve);
+$('btnUndo').addEventListener('click',undo);
+$('btnClear').addEventListener('click',clearAll);
+
+/* ---------- 시작 화면, 도감, 꾸미기 ---------- */
+function refreshHome(){
+  const book=st.get('book',{}),total=NORMAL+(unlocked()?2:0),made=RECIPES.filter(r=>book[r.id]&&(!r.hidden||unlocked())).length;
+  $('bookSub').textContent=`${made} / ${total}가지`;
+  $('shopSub').textContent=`코인 ${wallet()}`;
+  applyDeco();
+}
+function showScreen(id){['home','book','shop'].forEach(s=>$(s).hidden=s!==id);$(id).scrollTop=0;if(id==='home')refreshHome()}
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showScreen('home')));
+$('btnBook').addEventListener('click',()=>{renderBook();showScreen('book');kit.tone(660,.1,0,.08)});
+$('btnShop').addEventListener('click',()=>{renderShop();showScreen('shop');kit.tone(660,.1,0,.08)});
+
+function renderBook(){
+  const book=st.get('book',{}),un=unlocked();
+  const list=RECIPES.filter(r=>!r.hidden||un);
+  const made=list.filter(r=>book[r.id]).length;
+  $('bookLead').textContent=`만든 디저트 ${made} / ${list.length}가지`;
+  $('bookCards').innerHTML=list.map(r=>{
+    const n=book[r.id]||0;
+    return `<div class="card${n?'':' unknown'}${r.hidden?' secret':''}"><div class="pic">${dessertSVG(r)}</div>
+      <div class="nm">${r.name}</div><div class="sb">${n?`${n}번 만들었어요`:'아직 못 만들었어요'}</div></div>`;
+  }).join('')+(un?'':`<div class="card secret"><div class="pic" style="font-size:64px;align-items:center">?</div><div class="nm">숨은 레시피</div><div class="sb">주문을 ${COMBO_UNLOCK}번 연속으로 맞히면 열려요</div></div>`);
+}
+let armed=null,armTimer=0;
+function renderShop(){
+  const o=owned(),u=using(),w=wallet(),un=unlocked();
+  $('shopCoins').textContent=w;
+  const btn=(type,it)=>{
+    const key=type+':'+it.id;
+    if(u[type]===it.id)return `<button class="buy own" disabled>쓰는 중</button>`;
+    if(o[type].includes(it.id))return `<button class="buy own" data-use="${key}">이걸로 바꾸기</button>`;
+    if(it.needRainbow&&!un)return `<button class="buy" disabled>숨은 레시피를 찾으면 열려요</button>`;
+    if(w<it.price)return `<button class="buy" disabled>${it.price}코인<small>${it.price-w}코인 더 모아요</small></button>`;
+    return armed===key?`<button class="buy arm" data-buy="${key}">정말 살까요? 한 번 더 눌러요</button>`:`<button class="buy" data-buy="${key}">${it.price}코인에 사기</button>`;
+  };
+  $('themeCards').innerHTML=THEMES.map(t=>`<div class="card${u.theme===t.id?' using':''}"><div class="swatch" style="background:${t.bg}"></div><div class="nm">${t.name}</div>${btn('theme',t)}</div>`).join('');
+  $('apronCards').innerHTML=APRONS.map(a=>`<div class="card${u.apron===a.id?' using':''}"><div class="pic">${bakerSVG(a.id)}</div><div class="nm">${a.name}</div>${btn('apron',a)}</div>`).join('');
+}
+$('shop').addEventListener('click',e=>{
+  const b=e.target.closest('[data-buy],[data-use]');if(!b)return;
+  kit.audio();
+  if(b.dataset.use){const [type,id]=b.dataset.use.split(':'),u=using();u[type]=id;st.set('use',u);kit.tone(880,.12,0,.1);armed=null}
+  else{
+    const key=b.dataset.buy,[type,id]=key.split(':'),it=(type==='theme'?THEMES:APRONS).find(x=>x.id===id);
+    if(armed!==key){armed=key;clearTimeout(armTimer);armTimer=setTimeout(()=>{armed=null;renderShop()},5000);kit.tone(660,.08,0,.08)}
+    else{
+      armed=null;if(wallet()<it.price)return;
+      st.set('coins',wallet()-it.price);const o=owned();o[type].push(id);st.set('owned',o);
+      const u=using();u[type]=id;st.set('use',u);
+      [784,988,1319].forEach((f,i)=>kit.tone(f,.2,i*.08,.12));kit.buzz(40);
+    }
+  }
+  applyDeco();renderShop();
+});
+
+refreshHome();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dcefe5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="5초 맞추기">
+<title>5초 맞추기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="../common/kit.css">
+<style>
+/* Layout: a kitchen timer on a mint counter; one huge clock, one huge button, nothing else competes. */
+:root{
+  --bg:#dcefe5;--fg:#1f2b26;--fg-soft:#4f6a5e;
+  --panel:#ffffff;--panel-fg:#1f2b26;--panel-edge:#b9d3c6;
+  --accent:#e0483e;--accent-deep:#a8302a;--accent-fg:#fff;
+  --alt:#f2b33d;--alt-deep:#b8821c;--alt-fg:#1f2b26;--ok:#1f8a5b;
+  --font-display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:light;
+}
+body{background:radial-gradient(circle at 1px 1px,rgba(31,43,38,.08) 1px,transparent 1.5px) 0 0/22px 22px,var(--bg)}
+.tries{display:flex;gap:6px;min-width:84px;justify-content:flex-end}
+.tries i{width:18px;height:18px;border-radius:50%;background:var(--accent);display:inline-block}
+.tries i.used{background:var(--panel-edge)}
+.tries i.hit{background:var(--ok)}
+.rule{text-align:center;font-size:19px;font-weight:700;color:var(--fg-soft)}
+.rule b{color:var(--accent-deep)}
+.timer{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.face{width:min(88vw,62vh,460px);aspect-ratio:1;border-radius:50%;background:var(--panel);border:12px solid var(--accent);
+  box-shadow:0 10px 0 var(--accent-deep),0 22px 40px rgba(31,43,38,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative}
+.face::before{content:"";position:absolute;top:-30px;left:50%;width:56px;height:22px;margin-left:-28px;border-radius:10px 10px 4px 4px;background:var(--accent-deep)}
+.clock{font-family:var(--font-body);font-weight:900;font-size:clamp(56px,19vw,118px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clock small{font-size:.38em;font-weight:700;margin-left:4px}
+.clock.hidden{color:var(--panel-edge)}
+.sub{font-size:clamp(16px,4vw,20px);font-weight:700;color:var(--fg-soft);text-align:center;min-height:1.4em;padding:0 12%}
+.gauge{width:min(88vw,460px);position:relative;height:40px}
+.gauge .track{position:absolute;left:0;right:0;top:15px;height:10px;border-radius:99px;background:var(--panel-edge)}
+.gauge .zone{position:absolute;top:9px;height:22px;border-radius:99px;background:rgba(31,138,91,.35);left:50%}
+.gauge .mid{position:absolute;left:50%;top:4px;width:3px;height:32px;margin-left:-1.5px;background:var(--ok)}
+.gauge .mark{position:absolute;top:2px;width:26px;height:36px;margin-left:-13px;border-radius:8px;background:var(--accent);transition:left .4s cubic-bezier(.3,.8,.4,1)}
+.gauge .lab{position:absolute;top:40px;white-space:nowrap;font-size:14px;font-weight:700;color:var(--fg-soft);transform:translateX(-50%)}
+.big{width:100%;max-width:520px;margin:0 auto;min-height:96px;border:0;border-radius:24px;background:var(--accent);color:#fff;
+  font-family:var(--font-display);font-size:40px;box-shadow:0 7px 0 var(--accent-deep);touch-action:manipulation}
+.big:active{transform:translateY(6px);box-shadow:0 1px 0 var(--accent-deep)}
+.big.stop{background:var(--fg);box-shadow:0 7px 0 #000}
+.big:disabled{opacity:.5}
+.history{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;min-height:34px;font-size:18px;font-weight:700}
+.history span{background:var(--panel);border-radius:99px;padding:4px 12px;font-variant-numeric:tabular-nums}
+.history span.hit{background:#c9efd9;color:var(--ok)}
+@media (orientation:landscape) and (max-height:620px){
+  #game{display:grid;grid-template-columns:min(320px,40vw) 1fr;grid-template-rows:auto auto auto auto minmax(0,1fr) auto;column-gap:18px}
+  #game>*{grid-column:1}
+  #game .timer{grid-column:2;grid-row:1/-1}
+  .face{width:min(70vh,360px)}
+  .big{grid-row:6;min-height:76px;font-size:32px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home" class="screen">
+    <a class="back" href="../index.html">‹ 게임 고르기</a>
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 300 170">
+        <rect x="128" y="8" width="44" height="16" rx="6" fill="#a8302a"/>
+        <circle cx="150" cy="95" r="70" fill="#fff" stroke="#e0483e" stroke-width="10"/>
+        <text x="150" y="114" text-anchor="middle" font-size="54" font-weight="900" font-family="sans-serif" fill="#1f2b26">5.00</text>
+        <path d="M232 60 l14 -8 M236 80 l16 0 M232 100 l14 8" stroke="#f2b33d" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 class="title">5초 맞추기</h1>
+    <p class="lead">눌러서 시작하고, 마음속으로 세다가<br>딱 5초에 다시 누르세요.</p>
+    <button class="continue" id="btnContinue"><span class="c-title" id="contTitle">1단계 시작하기</span><span class="c-sub" id="contSub"></span></button>
+    <h2 class="sec">단계 고르기</h2>
+    <div class="levels" id="levels"></div>
+    <button class="toggle" id="optSound" aria-pressed="true"><span class="dot"></span><span>소리 켜짐</span></button>
+    <div class="how">
+      <h2>이렇게 해요</h2>
+      <ul>
+        <li>큰 버튼을 누르면 초시계가 움직여요. <b>5초가 되었다 싶을 때</b> 다시 누르세요.</li>
+        <li>단계마다 <b>3번</b> 해 볼 수 있어요. 한 번이라도 맞히면 성공이에요.</li>
+        <li>단계가 오를수록 맞혀야 하는 범위가 좁아져요. (예: ±0.3초 → ±0.1초)</li>
+        <li>4단계부터는 초시계가 <b>중간에 가려져요</b>. 째깍 소리 없이 마음속으로 세어 보세요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <header class="bar">
+      <button class="btn" id="btnHome">그만하기</button>
+      <span class="stage-name" id="stageName">1단계</span>
+      <span class="tries" id="tries" aria-label="남은 기회"></span>
+    </header>
+    <div class="rule" id="rule"></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="history" id="history"></div>
+    <div class="timer">
+      <div class="face"><div class="clock" id="clock">0.00<small>초</small></div><div class="sub" id="sub"></div></div>
+      <div class="gauge" id="gauge" aria-hidden="true">
+        <div class="track"></div><div class="zone" id="zone"></div><div class="mid"></div>
+        <div class="lab" style="left:0;transform:none">−0.5초</div><div class="lab" style="left:50%">5초</div><div class="lab" style="left:auto;right:0;transform:none">+0.5초</div>
+        <div class="mark" id="mark" hidden></div>
+      </div>
+    </div>
+    <button class="big" id="btnBig">눌러서 시작</button>
+  </section>
+</div>
+
+<div class="overlay" id="result" hidden>
+  <div class="result" role="dialog" aria-labelledby="resTitle">
+    <h2 id="resTitle"></h2>
+    <p id="resText"></p>
+    <p class="best" id="resBest"></p>
+    <div class="actions">
+      <button class="primary" id="btnNext">다음 단계로</button>
+      <button class="secondary" id="btnRetry">다시 하기</button>
+      <button class="secondary" id="btnToHome">처음으로</button>
+    </div>
+  </div>
+</div>
+
+<script src="../common/kit.js"></script>
+<script>
+(() => {
+const GOAL=5,RANGE=.5; // 목표 초, 판정 막대 양끝(±초)
+const TOL=[.5,.4,.3,.25,.25,.2,.2,.18,.15,.15,.12,.12,.1,.1,.08,.08,.06,.05,.04,.03];
+// hide: 몇 초 뒤에 초시계를 가릴지 (null=끝까지 보임, 0=처음부터 가림)
+const HIDE=[null,null,null,3.5,3.5,3,2.5,2.5,2,2,1.5,1.5,1.5,1,1,.5,.5,0,0,0];
+const STAGES=TOL.map((tol,s)=>({tol,hide:HIDE[s],tries:3}));
+const hideText=c=>c.hide==null?'초시계가 끝까지 보여요':c.hide===0?'처음부터 가려져요':`${c.hide}초 뒤에 가려져요`;
+const fmt=v=>v.toFixed(2);
+
+const $=id=>document.getElementById(id);
+const big=$('btnBig'),clock=$('clock'),sub=$('sub'),mark=$('mark');
+let cfg=null,state='off',t0=0,raf=0,used=0,results=[],best=null,lastTick=0,token=0;
+
+const kit=Kit.create({
+  prefix:'fivesec',stages:STAGES,
+  describe:c=>`±${c.tol}초 안에 맞히기 · ${hideText(c)}`,
+  tileSub:c=>`±${c.tol}초`,
+  recordShort:v=>`${fmt(v)}초`,recordLong:v=>`${fmt(v)}초 차이`,
+  better:(a,b)=>a<b,
+  start:(i,c)=>startStage(c),
+  stop:()=>{token++;state='off';cancelAnimationFrame(raf)}
+});
+
+function startStage(c){
+  cfg=c;token++;used=0;results=[];best=null;state='ready';
+  $('rule').innerHTML=`목표 <b>5.00초</b> · <b>±${c.tol}초</b> 안이면 성공`;
+  const z=$('zone');z.style.left=(50-c.tol/RANGE*50)+'%';z.style.width=(c.tol/RANGE*100)+'%';
+  mark.hidden=true;
+  renderTries();renderHistory();showClock(0);
+  sub.textContent=hideText(c);
+  big.textContent='눌러서 시작';big.classList.remove('stop');big.disabled=false;
+  kit.say('준비되면 큰 버튼을 누르세요');
+}
+function renderTries(){$('tries').innerHTML=Array.from({length:cfg.tries},(_,k)=>`<i class="${k<used?(results[k]&&results[k].hit?'hit':'used'):''}"></i>`).join('')}
+function renderHistory(){$('history').innerHTML=results.map(r=>`<span class="${r.hit?'hit':''}">${fmt(r.t)}초</span>`).join('')}
+function showClock(t,hidden){
+  clock.classList.toggle('hidden',!!hidden);
+  clock.innerHTML=(hidden?'?.??':fmt(t))+'<small>초</small>';
+}
+
+function press(){
+  kit.audio();
+  if(state==='ready'){
+    state='run';t0=performance.now();lastTick=0;
+    big.textContent='지금 멈춤!';big.classList.add('stop');
+    mark.hidden=true;kit.tone(660,.12,0,.14);
+    kit.say(cfg.hide===0?'마음속으로 하나, 둘, 셋… 세어 보세요':'5초에 맞춰 누르세요');
+    sub.textContent=cfg.hide===0?'초시계가 가려져 있어요':'';
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
+    return;
+  }
+  if(state==='run'){
+    const t=(performance.now()-t0)/1000;
+    state='shown';cancelAnimationFrame(raf);
+    judge(t);
+  }
+}
+function tick(now){
+  if(state!=='run')return;
+  const t=(now-t0)/1000,hidden=cfg.hide!=null&&t>=cfg.hide;
+  showClock(t,hidden);
+  if(hidden&&cfg.hide>0&&sub.textContent==='')sub.textContent='이제부터는 마음속으로 세어요';
+  // 보이는 동안만 1초마다 째깍
+  const sec=Math.floor(t);
+  if(sec>lastTick){lastTick=sec;if(!hidden)kit.tone(sec===GOAL?988:520,.05,0,.06,'triangle')}
+  if(t>GOAL*2+3){state='shown';judge(t);return}
+  raf=requestAnimationFrame(tick);
+}
+function judge(t){
+  const d=t-GOAL,ad=Math.abs(d),hit=ad<=cfg.tol;
+  used++;results.push({t,hit});
+  if(best==null||ad<best)best=ad;
+  showClock(t,false);
+  mark.hidden=false;mark.style.left=(50+Math.max(-1,Math.min(1,d/RANGE))*50)+'%';
+  sub.textContent=ad<.005?'정확히 5초!':d<0?`${fmt(ad)}초 빨랐어요`:`${fmt(ad)}초 늦었어요`;
+  renderTries();renderHistory();
+  if(hit){
+    kit.tone(784,.15);kit.tone(1047,.3,.1);kit.buzz(40);
+    kit.say(ad<.05?'와, 거의 딱 맞았어요!':'성공! 잘 맞히셨어요','good');
+    big.disabled=true;state='over';
+    kit.finish({win:true,record:+ad.toFixed(2),delay:1300,text:`<b>${fmt(t)}초</b>에 멈췄어요.<br>5초와 ${fmt(ad)}초 차이 <span style="white-space:nowrap">(허용 ±${cfg.tol}초)</span>`});
+    return;
+  }
+  kit.tone(330,.15,0,.1,'triangle');
+  if(used>=cfg.tries){
+    kit.say(d<0?'조금 빨랐어요':'조금 늦었어요','bad');
+    big.disabled=true;state='over';
+    kit.finish({win:false,delay:1300,title:'아깝네요',text:`가장 가까웠던 기록은 5초와 <b>${fmt(best)}초</b> 차이예요.<br>±${cfg.tol}초 안에 들면 성공이에요.`});
+    return;
+  }
+  kit.say(`${d<0?'조금 빨랐어요':'조금 늦었어요'}. ${cfg.tries-used}번 남았어요`,'bad');
+  const my=token;
+  big.disabled=true;
+  setTimeout(()=>{if(my!==token)return;state='ready';big.disabled=false;big.textContent='다시 시작';big.classList.remove('stop')},900);
+}
+big.addEventListener('pointerdown',e=>{if(big.disabled)return;e.preventDefault();press()});
+big.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!big.disabled)press()}});
+})();
+</script>
+</body>
+</html>
